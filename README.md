@@ -13,11 +13,11 @@
 ## Preview
 
 <p align="center">
-  <img src="assets/preview-extract.png" width="48%" alt="ZIP extractor showing archive contents">
-  <img src="assets/preview-inspector.png" width="48%" alt="Archive content inspector with size and ratio summary">
+  <img src="assets/preview-extract.svg" width="48%" alt="ZIP extractor interface preview">
+  <img src="assets/preview-inspector.svg" width="48%" alt="Archive content inspector interface preview">
 </p>
 
-> Extract archives and inspect contents — everything stays in your browser.
+> Illustrative interface previews with sample archive data. Everything stays in your browser.
 
 ## Features
 
