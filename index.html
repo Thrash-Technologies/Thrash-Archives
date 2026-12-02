@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Thrash Archive Tools — browser-based ZIP, TAR, GZIP, RAR and 7z utilities. Local-first: no uploads, no accounts.">
+  <meta name="theme-color" content="#1b1b1b">
+  <title>Thrash Archive Tools</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/jszip.min.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/icons/icon.svg" alt="" width="28" height="28">
+      <span class="brand-name">THRASH&nbsp;<span class="gold">Archive</span></span>
+      <span class="brand-sub">local-first archive tools</span>
+    </div>
+    <nav class="nav" aria-label="Tools">
+      <button type="button" class="nav-btn" data-nav="zip-extract">ZIP&nbsp;Extractor</button>
+      <button type="button" class="nav-btn" data-nav="zip-create">ZIP&nbsp;Creator</button>
+      <button type="button" class="nav-btn" data-nav="tar-extract">TAR&nbsp;Extractor</button>
+      <button type="button" class="nav-btn" data-nav="gzip-compress">GZIP&nbsp;Compressor</button>
+      <button type="button" class="nav-btn" data-nav="viewer">Archive&nbsp;Viewer</button>
+      <button type="button" class="nav-btn" data-nav="inspector">Content&nbsp;Inspector</button>
+      <button type="button" class="nav-btn nav-about" data-nav="about">About</button>
+    </nav>
+    <span class="badge">MIT · v1.0</span>
+  </header>
+
+  <main id="main" class="main">
+
+    <!-- ZIP EXTRACTOR -->
+    <section class="tool" id="tool-zip-extract" data-feature="zip-extract" hidden>
+      <h1>ZIP Extractor</h1>
+      <p class="hint">Open a ZIP archive, browse its contents, and extract individual, selected, or all files. Folder structure is preserved.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="ze-input" class="file-input" accept=".zip,application/zip,application/x-zip-compressed">
+        <label for="ze-input" class="btn">Choose a ZIP file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="field">
+        <label>Entries</label>
+        <div class="tree" data-tree></div>
+      </div>
+      <div class="field">
+        <label for="extract-mode">Extract</label>
+        <select id="extract-mode">
+          <option value="all">All entries</option>
+          <option value="selected">Selected entries only</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="extract">Extract</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download extracted</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ZIP CREATOR -->
+    <section class="tool" id="tool-zip-create" data-feature="zip-create" hidden>
+      <h1>ZIP Creator</h1>
+      <p class="hint">Build a ZIP from multiple files and folders. Rename entries, set the compression level, then download.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="zc-input" class="file-input" accept="*" multiple>
+        <label for="zc-input" class="btn">Choose files &amp; folders</label>
+        <span class="hint">or drop them here</span>
+      </div>
+      <ul class="file-list" data-file-list aria-label="Entries to archive"></ul>
+      <div class="field">
+        <label for="compression-level">Compression level</label>
+        <select id="compression-level">
+          <option value="0">None (store)</option>
+          <option value="1">Fastest</option>
+          <option value="6" selected>Default</option>
+          <option value="9">Best</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="create">Create ZIP</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download ZIP</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- TAR EXTRACTOR -->
+    <section class="tool" id="tool-tar-extract" data-feature="tar-extract" hidden>
+      <h1>TAR Extractor</h1>
+      <p class="hint">Open <code>.tar</code>, <code>.tar.gz</code> or <code>.tgz</code>. Preview contents and extract individual or all files.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="ta-input" class="file-input" accept=".tar,.tar.gz,.tgz,application/x-tar,application/gzip,application/x-gzip">
+        <label for="ta-input" class="btn">Choose a TAR file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="field">
+        <label>Entries</label>
+        <div class="tree" data-tree></div>
+      </div>
+      <div class="field">
+        <label for="tar-mode">Extract</label>
+        <select id="tar-mode">
+          <option value="all">All entries</option>
+          <option value="selected">Selected entries only</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="extract">Extract</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download extracted</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- GZIP COMPRESSOR -->
+    <section class="tool" id="tool-gzip-compress" data-feature="gzip-compress" hidden>
+      <h1>GZIP Compressor</h1>
+      <p class="hint">Compress a single file into <code>.gz</code>. Original and compressed sizes are shown before download.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="gz-input" class="file-input" accept="*">
+        <label for="gz-input" class="btn">Choose a file</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="field">
+        <label for="gz-level">Compression level</label>
+        <select id="gz-level">
+          <option value="1">Fastest</option>
+          <option value="6" selected>Default</option>
+          <option value="9">Best</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="compress">Compress to .gz</button>
+      </div>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download .gz</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ARCHIVE VIEWER -->
+    <section class="tool" id="tool-viewer" data-feature="viewer" hidden>
+      <h1>Archive Viewer</h1>
+      <p class="hint">Inspect archive contents without extracting everything. Navigate folders, preview text files, download individual entries.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="vw-input" class="file-input" accept=".zip,.tar,.tar.gz,.tgz,.gz,.rar,.7z,application/zip,application/x-tar,application/gzip,application/x-rar-compressed,application/x-7z-compressed">
+        <label for="vw-input" class="btn">Choose an archive</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="field">
+        <label>Entries</label>
+        <div class="tree" data-tree></div>
+      </div>
+      <div class="field">
+        <label for="view-action">Selected entry</label>
+        <select id="view-action"></select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" data-action="preview">Preview</button>
+        <button type="button" class="btn primary" data-action="download-entry">Download entry</button>
+      </div>
+      <div class="preview" data-preview>
+        <h2 id="preview-title">Preview</h2>
+        <pre id="preview-body"></pre>
+        <p class="unsupported" id="preview-unsupported" hidden>This file type is not previewable as text.</p>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ARCHIVE CONTENT INSPECTOR -->
+    <section class="tool" id="tool-inspector" data-feature="inspector" hidden>
+      <h1>Archive Content Inspector</h1>
+      <p class="hint">Summarise an archive: counts, sizes, compression ratio, file types, largest entries, and safety warnings.</p>
+      <div class="drop" data-drop>
+        <input type="file" id="in-input" class="file-input" accept=".zip,.tar,.tar.gz,.tgz,.gz,.rar,.7z,application/zip,application/x-tar,application/gzip,application/x-rar-compressed,application/x-7z-compressed">
+        <label for="in-input" class="btn">Choose an archive</label>
+        <span class="hint">or drop it here</span>
+      </div>
+      <p class="file-meta" data-file-meta></p>
+      <div class="grid2" data-summary>
+        <div class="card">
+          <div class="label">Total entries</div>
+          <div class="value" data-i="count">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Files / folders</div>
+          <div class="value" data-i="files">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Uncompressed size</div>
+          <div class="value" data-i="uncompressed">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Compressed size</div>
+          <div class="value" data-i="compressed">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Compression ratio</div>
+          <div class="value" data-i="ratio">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Space saved</div>
+          <div class="value" data-i="savings">-</div>
+        </div>
+      </div>
+      <div class="field">
+        <h2>File types</h2>
+        <table class="archive-table" data-ext-table>
+          <thead><tr><th>Extension</th><th>Count</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="field">
+        <h2>Largest entries</h2>
+        <table class="archive-table" data-large-table>
+          <thead><tr><th>Name</th><th>Size</th><th>Compressed</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="field" data-warning-field hidden>
+        <p class="status error" data-warning-msg></p>
+      </div>
+      <p class="status" data-status role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="tool about" id="tool-about" data-feature="about" hidden>
+      <h1>About Thrash Archive Tools</h1>
+      <p><strong>Small tools. Open source. Your files stay yours.</strong></p>
+      <p>Thrash Archive Tools is a collection of browser-based archive utilities. Every operation — extracting, creating, viewing, inspecting — happens locally on your device. Your archives are never uploaded to any server, and the application makes no network requests with your file contents.</p>
+      <ul class="about-list">
+        <li><strong>No accounts, no uploads.</strong> Files stay in browser memory only while you work, and are released afterwards.</li>
+        <li><strong>No tracking.</strong> No analytics, no cookies, no third-party scripts.</li>
+        <li><strong>Works offline</strong> after the application assets have been cached by your browser (service worker).</li>
+        <li><strong>Open source</strong> under the MIT license. Read the code, audit it, fork it.</li>
+      </ul>
+      <h2>Supported formats (v1.0)</h2>
+      <table class="archive-table">
+        <thead><tr><th>Format</th><th>Create</th><th>Extract</th><th>Inspect</th></tr></thead>
+        <tbody>
+          <tr><td>ZIP</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>TAR / TAR.GZ / TGZ</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>GZIP (.gz)</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>RAR</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>7z</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">RAR and 7z extraction uses browser-compatible WASM engines loaded on demand (not on initial page load). Password-protected archives are not supported in v1.0.</p>
+      <h2>Browser support</h2>
+      <p>Current versions of Chrome, Edge, Firefox, and Safari. Mobile browsers work; very large archives may be limited by your device's memory.</p>
+      <h2>Limitations</h2>
+      <ul class="about-list">
+        <li>Password-protected or encrypted archives are not supported in v1.0.</li>
+        <li>Extraction happens in memory — very large archives may exceed device memory.</li>
+        <li>7z and RAR engines are fetched from a CDN only when you first use those tools.</li>
+      </ul>
+      <h2>Privacy</h2>
+      <p>This application does not send your archives anywhere. If a future feature ever required an external service, it would be disclosed here and in the README first.</p>
+      <h2>Dependencies</h2>
+      <ul class="about-list">
+        <li><a href="https://github.com/101arrowz/fflate" rel="noopener">fflate</a> (MIT) — gzip / deflate</li>
+        <li><a href="https://stuk.github.io/jszip/" rel="noopener">JSZip</a> (MIT) — ZIP</li>
+        <li><a href="https://github.com/greggman/unrarit" rel="noopener">unrarit</a> (MIT) — RAR WASM</li>
+        <li><a href="https://github.com/use-strict/7z-wasm" rel="noopener">7z-wasm</a> — 7z WASM (loaded on demand)</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>Thrash Archive Tools — local-first archive utilities</span>
+    <span>MIT · <a href="https://github.com/thrashtech" rel="noopener">Thrash Tech</a></span>
+  </footer>
+
+  <noscript>
+    <p class="noscript">Thrash Archive Tools requires JavaScript to process archives locally in your browser.</p>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

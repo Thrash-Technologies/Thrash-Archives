@@ -1,0 +1,109 @@
+<div align="left">
+
+# Thrash Archive Tools
+
+**Browser-based ZIP, TAR, GZIP, RAR and 7z utilities — every operation runs on your device. No uploads, no accounts, no server.**
+
+</div>
+
+[![GitHub_Pages](https://img.shields.io/badge/GitHub_Pages-fed001?style=for-the-badge&logo=githubpages&logoColor=1a1a00)](https://pages.github.com/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-2d2d2d?style=for-the-badge&logo=javascript&logoColor=fed001)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![MIT](https://img.shields.io/badge/MIT-fed001?style=for-the-badge&logo=opensourceinitiative&logoColor=1a1a00)](LICENSE)
+
+## Preview
+
+<p align="center">
+  <img src="assets/preview-extract.png" width="48%" alt="ZIP extractor showing archive contents">
+  <img src="assets/preview-inspector.png" width="48%" alt="Archive content inspector with size and ratio summary">
+</p>
+
+> Extract archives and inspect contents — everything stays in your browser.
+
+## Features
+
+- **ZIP Extractor & Creator** — open and build ZIPs, rename entries, set compression level, download results.
+- **TAR Extractor** — open `.tar`, `.tar.gz`, `.tgz`, extract selected or all files.
+- **GZIP Compressor** — compress a single file to `.gz`, choose level, see before/after sizes.
+- **Archive Viewer & Inspector** — preview text, navigate folders, counts, sizes, ratio, largest entries, safety warnings.
+- **RAR & 7z Extractors** — extraction and inspection via WASM engines loaded on demand; read-only in v1.0.
+
+> Local-first: files are read with the browser File API and processed in page memory — nothing is uploaded, ever.
+
+## Installation
+
+Requires any static file server — no build step, no package manager.
+
+```bash
+# 1. clone the repository
+git clone https://github.com/Thrash-Technologies/Thrash-Archive.git
+cd Thrash-Archive
+
+# 2. serve the folder
+python3 -m http.server 8080
+```
+
+Open <http://localhost:8080> and pick a tool from the nav bar.
+
+> `npx serve`, nginx, and GitHub Pages work identically. Opening `index.html` via `file://` covers basic tools; service workers and workers require a real server.
+
+## Usage
+
+Choose a tool, load an archive (or files), adjust options, press the action button, download the result. Drag-and-drop works everywhere but stays optional — every file picker uses the standard browser dialog.
+
+## Project structure
+
+```
+thrash-archive/
+├── index.html                # app shell — nav plus one panel per tool
+├── manifest.json             # PWA manifest
+├── sw.js                     # service worker — app assets only, never user files
+├── LICENSE                   # MIT
+├── css/
+│   └── style.css             # dark & gold theme
+├── js/
+│   ├── app.js                # navigation, lazy feature loading
+│   ├── core.js               # status, progress, download, error helpers, worker bridge
+│   ├── file-handler.js       # picking, drag-drop, validation, path safety
+│   ├── archive-ops.js        # shared archive parsing (ZIP, TAR, GZIP, RAR, 7z)
+│   ├── worker.js             # runs operations off the main thread
+│   └── features/             # one module per tool, imported on first use
+├── assets/                   # icon and preview images
+└── vendor/                   # bundled JSZip, fflate, unrarit — no CDNs for initial load
+```
+
+> Dependencies load dynamically: JSZip, fflate and unrarit are bundled locally; the 7z WASM engine is fetched only when you first use the 7z tool.
+
+## Supported formats (v1.0)
+
+| Format | Create | Extract | Inspect |
+|--------|--------|---------|---------|
+| ZIP | Yes | Yes | Yes |
+| TAR / TAR.GZ / TGZ | No | Yes | Yes |
+| GZIP (.gz) | Yes | Yes | Yes |
+| RAR | No | Yes | Yes |
+| 7z | No | Yes | Yes |
+
+RAR and 7z support is extraction and inspection only in v1.0. Password-protected archives are not supported in v1.0.
+
+## Browser support
+
+Current versions of Chrome, Edge, Firefox, and Safari. Mobile browsers work where device capabilities permit; very large archives may be limited by device memory.
+
+## License
+
+[MIT](LICENSE) — Thrash Tech.
+
+## Privacy
+
+- Files are read with the browser's File APIs and processed in page memory or a Web Worker.
+- Nothing is uploaded — there is no backend to upload to.
+- No analytics, no cookies, no third-party scripts.
+- Object URLs and buffers are released after use; archives are not persisted.
+- Extracted files are never executed.
+- Archive paths are validated before extraction to prevent path traversal.
+- If a future feature ever required an external service, it would be disclosed here and in the in-app About section first.
+
+## Connect
+
+[![Thrash_Tech](https://img.shields.io/badge/Thrash_Tech-fed001?style=for-the-badge&logoColor=1a1a00)](https://github.com/Thrash-Technologies)
+[![GitHub](https://img.shields.io/badge/GitHub-2d2d2d?style=for-the-badge&logo=github&logoColor=fed001)](https://github.com/Thrash-Technologies)

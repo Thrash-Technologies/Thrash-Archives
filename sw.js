@@ -1,0 +1,62 @@
+/*
+ * Thrash Archive Tools — service worker
+ * Caches application assets for offline use. User archives are never
+ * cached here: they only exist as in-memory object URLs during a session.
+ */
+
+const CACHE = 'thrash-archive-v1';
+
+const ASSETS = [
+  './',
+  'index.html',
+  'css/style.css',
+  'manifest.json',
+  'assets/icons/icon.svg',
+  'js/app.js',
+  'js/core.js',
+  'js/file-handler.js',
+  'js/archive-ops.js',
+  'js/worker.js',
+  'vendor/jszip.min.js',
+  'vendor/fflate.esm.js',
+  'vendor/unrarit.module.js',
+  'js/features/zip-extract.js',
+  'js/features/zip-create.js',
+  'js/features/tar-extract.js',
+  'js/features/gzip-compress.js',
+  'js/features/viewer.js',
+  'js/features/inspector.js'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // The unpkg CDN 7z-wasm fetch is cross-origin; let it pass through.
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      return cached || fetch(event.request).then((response) => {
+        if (response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      });
+    }).catch(() => caches.match('index.html'))
+  );
+});
