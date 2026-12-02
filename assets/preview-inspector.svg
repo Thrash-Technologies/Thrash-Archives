@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#1b1b1b"/>
+  <rect width="1280" height="72" fill="#242424"/>
+  <rect y="70" width="1280" height="2" fill="#fed001"/>
+  <rect x="22" y="18" width="36" height="36" rx="8" fill="#1b1b1b"/>
+  <path d="M32 24h16v4h-5v18h-6V28h-5z" fill="#fed001"/>
+  <text x="70" y="40" fill="#fafafa" font-family="Arial,sans-serif" font-size="18" font-weight="700">THRASH</text>
+  <text x="145" y="40" fill="#fed001" font-family="Arial,sans-serif" font-size="18" font-weight="700">Archive</text>
+  <text x="224" y="40" fill="#8f8f8f" font-family="Arial,sans-serif" font-size="13">local-first archive tools</text>
+  <g font-family="Arial,sans-serif" font-size="14" fill="#8f8f8f">
+    <text x="457" y="42">ZIP Extractor</text>
+    <text x="575" y="42">ZIP Creator</text>
+    <text x="680" y="42">TAR Extractor</text>
+    <text x="802" y="42">GZIP Compressor</text>
+    <text x="950" y="42">Archive Viewer</text>
+    <text x="1082" y="42" fill="#fed001">Inspector</text>
+  </g>
+  <rect x="200" y="93" width="880" height="579" rx="10" fill="#1b1b1b"/>
+  <text x="220" y="135" fill="#fafafa" font-family="Arial,sans-serif" font-size="26" font-weight="700">Archive Content Inspector</text>
+  <text x="220" y="163" fill="#8f8f8f" font-family="Arial,sans-serif" font-size="14">Summarise an archive: counts, sizes, compression ratio, file types, and largest entries.</text>
+  <rect x="220" y="184" width="840" height="82" rx="8" fill="#1f1f1f" stroke="#3a3a3a" stroke-dasharray="7 6"/>
+  <rect x="510" y="201" width="260" height="38" rx="6" fill="#2e2e2e" stroke="#3a3a3a"/>
+  <text x="640" y="226" fill="#d9d9d9" font-family="Arial,sans-serif" font-size="14" text-anchor="middle">Choose an archive</text>
+  <text x="640" y="255" fill="#8f8f8f" font-family="Arial,sans-serif" font-size="12" text-anchor="middle">or drop it here</text>
+  <g font-family="Arial,sans-serif">
+    <g>
+      <rect x="220" y="284" width="270" height="68" rx="7" fill="#1f1f1f" stroke="#3a3a3a"/>
+      <text x="236" y="309" fill="#8f8f8f" font-size="13">Total entries</text><text x="236" y="336" fill="#fed001" font-size="20" font-weight="700">24</text>
+      <rect x="505" y="284" width="270" height="68" rx="7" fill="#1f1f1f" stroke="#3a3a3a"/>
+      <text x="521" y="309" fill="#8f8f8f" font-size="13">Files / folders</text><text x="521" y="336" fill="#fafafa" font-size="20" font-weight="700">18 / 6</text>
+      <rect x="790" y="284" width="270" height="68" rx="7" fill="#1f1f1f" stroke="#3a3a3a"/>
+      <text x="806" y="309" fill="#8f8f8f" font-size="13">Uncompressed size</text><text x="806" y="336" fill="#fafafa" font-size="20" font-weight="700">2.4 MB</text>
+      <rect x="220" y="362" width="270" height="68" rx="7" fill="#1f1f1f" stroke="#3a3a3a"/>
+      <text x="236" y="387" fill="#8f8f8f" font-size="13">Compressed size</text><text x="236" y="414" fill="#fafafa" font-size="20" font-weight="700">840 KB</text>
+      <rect x="505" y="362" width="270" height="68" rx="7" fill="#1f1f1f" stroke="#3a3a3a"/>
+      <text x="521" y="387" fill="#8f8f8f" font-size="13">Compression ratio</text><text x="521" y="414" fill="#fed001" font-size="20" font-weight="700">65%</text>
+      <rect x="790" y="362" width="270" height="68" rx="7" fill="#1f1f1f" stroke="#3a3a3a"/>
+      <text x="806" y="387" fill="#8f8f8f" font-size="13">Space saved</text><text x="806" y="414" fill="#fafafa" font-size="20" font-weight="700">1.6 MB</text>
+    </g>
+    <text x="220" y="469" fill="#fafafa" font-size="17" font-weight="700">File types</text>
+    <rect x="220" y="481" width="840" height="72" rx="6" fill="#141414" stroke="#3a3a3a"/>
+    <text x="238" y="505" fill="#8f8f8f" font-size="12" font-weight="700">EXTENSION</text><text x="1020" y="505" fill="#8f8f8f" font-size="12" font-weight="700" text-anchor="end">COUNT</text>
+    <path d="M236 514h808" stroke="#3a3a3a"/>
+    <text x="238" y="539" fill="#d9d9d9" font-size="13">.txt</text><text x="1020" y="539" fill="#d9d9d9" font-size="13" text-anchor="end">8</text>
+    <text x="220" y="585" fill="#fafafa" font-size="17" font-weight="700">Largest entries</text>
+    <rect x="220" y="597" width="840" height="62" rx="6" fill="#141414" stroke="#3a3a3a"/>
+    <text x="238" y="620" fill="#8f8f8f" font-size="12" font-weight="700">NAME</text><text x="790" y="620" fill="#8f8f8f" font-size="12" font-weight="700">SIZE</text><text x="1020" y="620" fill="#8f8f8f" font-size="12" font-weight="700" text-anchor="end">COMPRESSED</text>
+    <path d="M236 629h808" stroke="#3a3a3a"/>
+    <text x="238" y="650" fill="#d9d9d9" font-size="13">assets/archive.bin</text><text x="790" y="650" fill="#d9d9d9" font-size="13">512 KB</text><text x="1020" y="650" fill="#d9d9d9" font-size="13" text-anchor="end">190 KB</text>
+  </g>
+</svg>

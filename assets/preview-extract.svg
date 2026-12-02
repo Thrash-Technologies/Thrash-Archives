@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#1b1b1b"/>
+  <rect width="1280" height="72" fill="#242424"/>
+  <rect y="70" width="1280" height="2" fill="#fed001"/>
+  <rect x="22" y="18" width="36" height="36" rx="8" fill="#1b1b1b"/>
+  <path d="M32 24h16v4h-5v18h-6V28h-5z" fill="#fed001"/>
+  <text x="70" y="40" fill="#fafafa" font-family="Arial,sans-serif" font-size="18" font-weight="700">THRASH</text>
+  <text x="145" y="40" fill="#fed001" font-family="Arial,sans-serif" font-size="18" font-weight="700">Archive</text>
+  <text x="224" y="40" fill="#8f8f8f" font-family="Arial,sans-serif" font-size="13">local-first archive tools</text>
+  <g font-family="Arial,sans-serif" font-size="14" fill="#8f8f8f">
+    <text x="457" y="42" fill="#fed001">ZIP Extractor</text>
+    <text x="575" y="42">ZIP Creator</text>
+    <text x="680" y="42">TAR Extractor</text>
+    <text x="802" y="42">GZIP Compressor</text>
+    <text x="950" y="42">Archive Viewer</text>
+    <text x="1082" y="42">Inspector</text>
+  </g>
+  <rect x="200" y="93" width="880" height="579" rx="10" fill="#1b1b1b"/>
+  <text x="220" y="135" fill="#fafafa" font-family="Arial,sans-serif" font-size="26" font-weight="700">ZIP Extractor</text>
+  <text x="220" y="163" fill="#8f8f8f" font-family="Arial,sans-serif" font-size="14">Open a ZIP archive, browse its contents, and extract individual, selected, or all files.</text>
+  <rect x="220" y="184" width="840" height="116" rx="8" fill="#1f1f1f" stroke="#3a3a3a" stroke-dasharray="7 6"/>
+  <rect x="510" y="207" width="260" height="42" rx="6" fill="#fed001"/>
+  <text x="640" y="234" fill="#1b1b1b" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle">Choose a ZIP file</text>
+  <text x="640" y="278" fill="#8f8f8f" font-family="Arial,sans-serif" font-size="13" text-anchor="middle">or drop it here</text>
+  <text x="220" y="336" fill="#d9d9d9" font-family="Arial,sans-serif" font-size="14" font-weight="700">Entries</text>
+  <rect x="220" y="350" width="840" height="157" rx="8" fill="#141414" stroke="#3a3a3a"/>
+  <g font-family="Arial,sans-serif" font-size="14" fill="#d9d9d9">
+    <path d="m245 376 7 7-7 7z" fill="#fed001"/><text x="266" y="383">documents/</text>
+    <text x="274" y="417">readme.txt</text>
+    <text x="274" y="451">notes.md</text>
+    <path d="m245 478 7 7-7 7z" fill="#fed001"/><text x="266" y="485">images/</text>
+  </g>
+  <path d="M240 396h800M240 430h800M240 464h800" stroke="#2b2b2b"/>
+  <text x="220" y="545" fill="#d9d9d9" font-family="Arial,sans-serif" font-size="14" font-weight="700">Extract</text>
+  <rect x="220" y="558" width="840" height="43" rx="6" fill="#141414" stroke="#3a3a3a"/>
+  <text x="238" y="585" fill="#d9d9d9" font-family="Arial,sans-serif" font-size="14">All entries</text>
+  <path d="m1035 575 8 8 8-8" fill="none" stroke="#8f8f8f" stroke-width="2"/>
+  <rect x="220" y="620" width="135" height="38" rx="6" fill="#fed001"/>
+  <text x="287" y="645" fill="#1b1b1b" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle">Extract</text>
+</svg>
