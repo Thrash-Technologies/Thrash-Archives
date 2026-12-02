@@ -34,7 +34,7 @@ export async function init(panel) {
       const div = document.createElement('div');
       div.className = 'tree-node' + (e.directory ? ' folder' : ' file');
       if (e.directory) {
-        div.textContent = '📁 ' + e.name;
+        div.textContent = 'Folder: ' + e.name;
       } else {
         const cb = document.createElement('input');
         cb.type = 'checkbox';
