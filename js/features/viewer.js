@@ -67,7 +67,7 @@ export async function init(panel) {
     entries.forEach((e) => {
       const div = document.createElement('div');
       div.className = 'tree-node' + (e.directory ? ' folder' : ' file');
-      div.textContent = (e.directory ? '📁 ' : '📄 ') + e.name;
+      div.textContent = (e.directory ? 'Folder: ' : 'File: ') + e.name;
       if (!e.directory) {
         div.style.cursor = 'pointer';
         div.addEventListener('click', () => { select.value = e.name; select.dispatchEvent(new Event('change')); });
