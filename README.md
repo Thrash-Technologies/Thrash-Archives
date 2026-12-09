@@ -29,6 +29,10 @@
 
 > Local-first: files are read with the browser File API and processed in page memory — nothing is uploaded, ever.
 
+## GitHub Pages ready
+
+Static site, no build step. Every archive engine (JSZip, fflate, unrarit, 7z-wasm) is bundled in `vendor/`, so listing, extracting and creating archives runs fully in the visitor's browser with no CDN and no uploads.
+
 ## Installation
 
 Requires any static file server — no build step, no package manager.
