@@ -25,7 +25,7 @@
 - **TAR Extractor** — open `.tar`, `.tar.gz`, `.tgz`, extract selected or all files.
 - **GZIP Compressor** — compress a single file to `.gz`, choose level, see before/after sizes.
 - **Archive Viewer & Inspector** — preview text, navigate folders, counts, sizes, ratio, largest entries, safety warnings.
-- **RAR & 7z Extractors** — extraction and inspection via WASM engines loaded on demand; read-only in v1.0.
+- **RAR & 7z Extractors** — extraction and inspection via WASM engines bundled in `vendor/` and loaded on demand; read-only in v1.0.
 
 > Local-first: files are read with the browser File API and processed in page memory — nothing is uploaded, ever.
 
@@ -68,10 +68,10 @@ thrash-archive/
 │   ├── worker.js             # runs operations off the main thread
 │   └── features/             # one module per tool, imported on first use
 ├── assets/                   # icon and preview images
-└── vendor/                   # bundled JSZip, fflate, unrarit — no CDNs for initial load
+└── vendor/                   # bundled JSZip, fflate, unrarit, 7z-wasm — no CDNs at all
 ```
 
-> Dependencies load dynamically: JSZip, fflate and unrarit are bundled locally; the 7z WASM engine is fetched only when you first use the 7z tool.
+> Dependencies load dynamically but stay local: JSZip, fflate, unrarit and the 7z WASM engine are all bundled in `vendor/`; nothing is fetched from a CDN.
 
 ## Supported formats (v1.0)
 

@@ -19,7 +19,7 @@ export async function init(panel) {
   const meta = panel.querySelector('[data-file-meta]');
 
   bindPicker(panel, async (files) => {
-    const { file, kind: k } = validateArchiveFile(files, ['zip', 'tar', 'gz', 'rar', '7z']);
+    const { file, kind: k } = validateArchiveFile(files, ['zip', 'tar', 'tar.gz', 'gz', 'rar', '7z']);
     status(panel, 'Inspecting archive…');
     progress(panel, 'indeterminate');
     try {

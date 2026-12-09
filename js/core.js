@@ -4,6 +4,10 @@
  * and running archive operations in a Web Worker (with inline fallback).
  */
 
+// Importing the ops module on the main thread exposes globalThis.ThrashArchiveOps,
+// which is used as the fallback when the worker is unavailable.
+import './archive-ops.js';
+
 const panelOf = (el) => el.closest('.tool');
 
 /* ---------- status / progress ---------- */
@@ -109,7 +113,8 @@ const pending = new Map();
 function ensureWorker() {
   if (worker) return worker;
   try {
-    worker = new Worker('js/worker.js');
+    // Module worker: worker.js uses ESM imports.
+    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = (e) => {
       const { id, ok, result, error } = e.data || {};
       const entry = pending.get(id);

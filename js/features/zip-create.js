@@ -1,5 +1,5 @@
 /* Thrash Archive Tools — feature: ZIP Creator */
-import { status, progress, download, formatBytes, runOp, friendlyError } from '../core.js';
+import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError } from '../core.js';
 import { bindPicker, readFileBytes } from '../file-handler.js';
 
 export async function init(panel) {

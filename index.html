@@ -9,7 +9,6 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
-  <script src="vendor/jszip.min.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -272,7 +271,7 @@
       <ul class="about-list">
         <li>Password-protected or encrypted archives are not supported in v1.0.</li>
         <li>Extraction happens in memory — very large archives may exceed device memory.</li>
-        <li>7z and RAR engines are fetched from a CDN only when you first use those tools.</li>
+        <li>7z and RAR engines are bundled locally and only loaded when you first use those tools.</li>
       </ul>
       <h2>Privacy</h2>
       <p>This application does not send your archives anywhere. If a future feature ever required an external service, it would be disclosed here and in the README first.</p>
@@ -281,7 +280,7 @@
         <li><a href="https://github.com/101arrowz/fflate" rel="noopener">fflate</a> (MIT) — gzip / deflate</li>
         <li><a href="https://stuk.github.io/jszip/" rel="noopener">JSZip</a> (MIT) — ZIP</li>
         <li><a href="https://github.com/greggman/unrarit" rel="noopener">unrarit</a> (MIT) — RAR WASM</li>
-        <li><a href="https://github.com/use-strict/7z-wasm" rel="noopener">7z-wasm</a> — 7z WASM (loaded on demand)</li>
+        <li><a href="https://github.com/use-strict/7z-wasm" rel="noopener">7z-wasm</a> — 7z WASM (bundled locally, loaded on demand)</li>
       </ul>
     </section>
 

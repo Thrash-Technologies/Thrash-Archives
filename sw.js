@@ -4,7 +4,7 @@
  * cached here: they only exist as in-memory object URLs during a session.
  */
 
-const CACHE = 'thrash-archive-v1';
+const CACHE = 'thrash-archive-v4';
 
 const ASSETS = [
   './',
@@ -20,6 +20,8 @@ const ASSETS = [
   'vendor/jszip.min.js',
   'vendor/fflate.esm.js',
   'vendor/unrarit.module.js',
+  'vendor/7z/7zz.es6.js',
+  'vendor/7z/7zz.wasm',
   'js/features/zip-extract.js',
   'js/features/zip-create.js',
   'js/features/tar-extract.js',
@@ -31,7 +33,7 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -47,7 +49,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  // The unpkg CDN 7z-wasm fetch is cross-origin; let it pass through.
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((response) => {

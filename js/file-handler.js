@@ -21,8 +21,9 @@ const ARCHIVE_TYPES = {
   zip: ['application/zip', 'application/x-zip-compressed'],
   tar: ['application/x-tar'],
   gz: ['application/gzip', 'application/x-gzip'],
+  'tar.gz': ['application/gzip', 'application/x-gzip', 'application/x-tar'],
   rar: ['application/rar', 'application/x-rar-compressed'],
-  7z: ['application/x-7z-compressed', 'application/7z']
+  '7z': ['application/x-7z-compressed', 'application/7z']
 };
 
 function mimeForName(name) {
@@ -63,8 +64,16 @@ export function validateFiles(files, allowed) {
   return out;
 }
 
-export function validateArchiveFile(file, allowed) {
-  return validateFiles([file], allowed)[0];
+/**
+ * Validate a single archive. Accepts either a File or a list of Files
+ * (the picker handlers receive an array) and returns { file, kind }.
+ */
+export function validateArchiveFile(fileOrFiles, allowed) {
+  const files = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles];
+  if (files.length > 1) {
+    throw new Error('Please select a single archive file.');
+  }
+  return validateFiles(files, allowed)[0];
 }
 
 /* ---------- drag & drop (optional enhancement) ---------- */
@@ -112,6 +121,23 @@ export function bindPicker(panel, handler) {
 
 function handlerError(panel, err) {
   setStatus(panel, friendlyError(err), 'error');
+}
+
+/** Heuristic: can this archive entry be shown as plain text? */
+const TEXT_EXTENSIONS = new Set([
+  'txt', 'md', 'markdown', 'json', 'json5', 'yml', 'yaml', 'toml', 'ini', 'cfg', 'conf',
+  'csv', 'tsv', 'log', 'txt', 'sh', 'bash', 'zsh', 'fish', 'ps1', 'bat', 'cmd',
+  'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'json', 'html', 'htm', 'css', 'scss', 'less',
+  'xml', 'svg', 'py', 'rb', 'go', 'rs', 'java', 'c', 'h', 'cpp', 'hpp', 'cs', 'php',
+  'sql', 'gitignore', 'dockerignore', 'editorconfig', 'env', 'lock'
+]);
+
+export function isTextEntry(name) {
+  const clean = String(name || '').split('/').pop() || '';
+  const ext = clean.includes('.') ? clean.split('.').pop().toLowerCase() : clean.toLowerCase();
+  if (!ext) return false;
+  if (TEXT_EXTENSIONS.has(ext)) return true;
+  return ['gitignore', 'dockerignore', 'makefile', 'license', 'readme'].includes(ext);
 }
 
 /* ---------- path safety ---------- */

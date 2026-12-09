@@ -101,7 +101,7 @@ export async function init(panel) {
         status(panel, 'Extracted.', 'ok');
       } else {
         // bundle into a ZIP download
-        const JSZip = window.JSZip;
+        const JSZip = globalThis.JSZip;
         const zip = new JSZip();
         let total = 0;
         for (const name of wanted) {

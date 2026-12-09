@@ -35,7 +35,7 @@ export async function init(panel) {
   }
 
   bindPicker(panel, async (files) => {
-    const { file, kind: k } = validateArchiveFile(files, ['tar', 'gz']);
+    const { file, kind: k } = validateArchiveFile(files, ['tar', 'tar.gz', 'gz']);
     kind = k;
     fileName = file.name;
     try {
@@ -96,7 +96,7 @@ export async function init(panel) {
         download(panel, new Blob([data]), clean.cleanPath, `${formatBytes(data.length)}`);
         status(panel, 'Extracted.', 'ok');
       } else {
-        const JSZip = window.JSZip;
+        const JSZip = globalThis.JSZip;
         const zip = new JSZip();
         let total = 0;
         for (const name of wanted) {

@@ -50,7 +50,7 @@ export async function init(panel) {
   }
 
   bindPicker(panel, async (files) => {
-    const { file, kind: k } = validateArchiveFile(files, ['zip', 'tar', 'gz', 'rar', '7z']);
+    const { file, kind: k } = validateArchiveFile(files, ['zip', 'tar', 'tar.gz', 'gz', 'rar', '7z']);
     kind = k;
     fileName = file.name;
     try {

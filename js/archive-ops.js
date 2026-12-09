@@ -12,6 +12,8 @@
  */
 
 import * as fflate from '../vendor/fflate.esm.js';
+// JSZip ships as a UMD bundle; importing it registers the global used below.
+import '../vendor/jszip.min.js';
 
 /* ---------- helpers ---------- */
 
@@ -40,7 +42,7 @@ function safeName(name) {
 /* ---------- ZIP (JSZip) ---------- */
 
 async function ensureJSZip() {
-  if (window.JSZip) return window.JSZip;
+  if (globalThis.JSZip) return globalThis.JSZip;
   throw new Error('JSZip library not loaded.');
 }
 
@@ -259,26 +261,20 @@ export async function extractRar(bytes, entryNames) {
   return out;
 }
 
-/* ---------- 7z (7z-wasm, lazy CDN) ---------- */
+/* ---------- 7z (7z-wasm, vendored locally) ---------- */
 
-let sevenZipMod = null;
-let sevenZipReady = false;
-let sevenZipLoadPromise = null;
+const sevenOutput = [];
 
-async function ensureSevenZip() {
-  if (sevenZipReady) return sevenZipMod;
-  if (!sevenZipLoadPromise) {
-    sevenZipLoadPromise = (async () => {
-      const mod = await import('https://unpkg.com/7z-wasm@1.2.0/7zz.es6.js');
-      const SevenZip = mod.default || mod;
-      const sz = await SevenZip();
-      sevenZipMod = sz;
-      sevenZipReady = true;
-      return sz;
-    })();
-  }
-  await sevenZipLoadPromise;
-  return sevenZipMod;
+// The 7-Zip CLI terminates the Emscripten runtime after each callMain(), so a
+// fresh module instance is created per operation.
+async function createSevenZip() {
+  const mod = await import('../vendor/7z/7zz.es6.js');
+  const SevenZip = mod.default || mod;
+  return SevenZip({
+    print: (text) => sevenOutput.push(String(text)),
+    printErr: (text) => sevenOutput.push(String(text)),
+    noExitRuntime: true
+  });
 }
 
 function sevenListFromLS(lsOutput) {
@@ -316,21 +312,19 @@ function parseSevenSlt(output) {
 }
 
 export async function list7z(bytes) {
-  const sz = await ensureSevenZip();
+  const sz = await createSevenZip();
   const archiveName = '/archive.7z';
   sz.FS.writeFile(archiveName, new Uint8Array(bytes));
-  const captured = [];
-  const origPrint = sz.print;
-  sz.print = (text) => captured.push(String(text));
+  sevenOutput.length = 0;
   try { sz.callMain(['l', '-slt', '--', archiveName]); } catch {}
-  sz.print = origPrint;
-  const entries = parseSevenSlt(captured.join('\n'));
+  const entries = parseSevenSlt(sevenOutput.join('\n'))
+    .filter((e) => e.name !== 'archive.7z' && !e.name.startsWith('/'));
   entries.sort((a, b) => (a.directory === b.directory ? a.name.localeCompare(b.name) : a.directory ? -1 : 1));
   return { entries };
 }
 
 export async function extract7z(bytes, entryNames) {
-  const sz = await ensureSevenZip();
+  const sz = await createSevenZip();
   const archiveName = '/archive.7z';
   sz.FS.writeFile(archiveName, new Uint8Array(bytes));
   const outDir = '/out';
@@ -343,10 +337,16 @@ export async function extract7z(bytes, entryNames) {
   const walk = (dir) => {
     try {
       for (const f of sz.FS.readdir(dir)) {
+        if (f === '.' || f === '..') continue;
         const p = dir + '/' + f;
         try {
-          const stat = sz.FS.stat(p);
-          if (stat.isDirectory()) { walk(p); continue; }
+          const st = sz.FS.stat(p);
+          // This Emscripten build exposes a plain stat object (no isDirectory
+          // helper), so check the POSIX mode bits instead.
+          const isDir = typeof st.mode === 'number'
+            ? (st.mode & 0o170000) === 0o040000
+            : (typeof sz.FS.isDir === 'function' ? sz.FS.isDir(p) : false);
+          if (isDir) { walk(p); continue; }
           out[p.slice(outDir.length + 1)] = new Uint8Array(sz.FS.readFile(p));
         } catch {}
       }
