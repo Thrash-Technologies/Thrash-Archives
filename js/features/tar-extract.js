@@ -1,5 +1,5 @@
 /* Thrash Archive Tools — feature: TAR Extractor */
-import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError } from '../core.js';
+import { status, progress, download, downloadMany, uniqueName, formatBytes, runOp, friendlyError } from '../core.js';
 import { bindPicker, readFileBytes, validateArchiveFile, sanitizeEntryPath, detectKind } from '../file-handler.js';
 
 export async function init(panel) {
@@ -96,21 +96,24 @@ export async function init(panel) {
         download(panel, new Blob([data]), clean.cleanPath, `${formatBytes(data.length)}`);
         status(panel, 'Extracted.', 'ok');
       } else {
-        const JSZip = globalThis.JSZip;
-        const zip = new JSZip();
-        let total = 0;
+        // One file per entry — never re-bundle what was just unpacked.
+        const files = [];
+        const used = new Set();
         for (const name of wanted) {
           const data = extracted[name];
           if (!data) continue;
           const clean = sanitizeEntryPath(name);
           if (!clean.safe) continue;
-          zip.file(clean.cleanPath, data);
-          total += data.length;
+          files.push({
+            name: uniqueName(clean.cleanPath, used),
+            path: clean.cleanPath,
+            blob: new Blob([data]),
+          });
         }
-        const blob = await zip.generateAsync({ type: 'blob' });
-        const base = fileName.replace(/\.(tar(\.gz)?|tgz)$/i, '') || 'extracted';
-        download(panel, blob, `${base}-extracted-${nowStamp()}.zip`, `${wanted.length} file(s), ${formatBytes(blob.size)}`);
-        status(panel, 'Extracted and bundled.', 'ok');
+        if (!files.length) throw new Error('No files were extracted.');
+        const total = files.reduce((sum, f) => sum + f.blob.size, 0);
+        downloadMany(panel, files, `${files.length} file(s), ${formatBytes(total)}`);
+        status(panel, `Extracted ${files.length} file(s) — download them one by one.`, 'ok');
       }
     } catch (err) {
       status(panel, friendlyError(err), 'error');
