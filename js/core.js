@@ -47,28 +47,150 @@ export function progress(panel, value) {
 /* ---------- downloads ---------- */
 
 const resultUrls = new WeakMap();
+const downloadQueue = new WeakMap();
+const draining = new WeakSet();
+
+/** Flatten an archive path to a plain file name suitable for the download attribute. */
+export function baseName(path) {
+  return String(path || 'file').split('/').filter(Boolean).pop() || 'file';
+}
+
+/** Return a unique, flat file name, appending -2, -3, … when a name is already used. */
+export function uniqueName(path, used) {
+  const name = baseName(path);
+  if (!used.has(name)) {
+    used.add(name);
+    return name;
+  }
+  const dot = name.lastIndexOf('.');
+  const stem = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : '';
+  let n = 2;
+  let candidate = `${stem}-${n}${ext}`;
+  while (used.has(candidate)) {
+    n += 1;
+    candidate = `${stem}-${n}${ext}`;
+  }
+  used.add(candidate);
+  return candidate;
+}
+
+function resultParts(panel) {
+  return {
+    box: panel.querySelector('[data-result]'),
+    link: panel.querySelector('[data-download]'),
+    all: panel.querySelector('[data-download-all]'),
+    count: panel.querySelector('[data-download-count]'),
+    list: panel.querySelector('[data-result-list]'),
+    info: panel.querySelector('[data-result-info]'),
+  };
+}
 
 export function download(panel, blob, filename, infoText = '') {
   clearResult(panel);
   const url = URL.createObjectURL(blob);
-  resultUrls.set(panel, url);
-  const box = panel.querySelector('[data-result]');
-  const link = panel.querySelector('[data-download]');
-  const info = panel.querySelector('[data-result-info]');
+  resultUrls.set(panel, [url]);
+  const { box, link, all, list, info } = resultParts(panel);
   link.href = url;
   link.download = filename;
+  link.hidden = false;
+  if (all) all.hidden = true;
+  if (list) list.hidden = true;
   if (info) info.textContent = infoText;
   box.hidden = false;
   return url;
 }
 
+/**
+ * Offer several extracted files as individual downloads instead of re-bundling
+ * them into a new archive. Each entry gets its own object URL and anchor, and a
+ * "Download all" button fires them one at a time.
+ */
+export function downloadMany(panel, files, infoText = '', { auto = false } = {}) {
+  clearResult(panel);
+  const { box, link, all, count, list, info } = resultParts(panel);
+  if (!list) return download(panel, files[0].blob, files[0].name, infoText);
+
+  const urls = [];
+  list.textContent = '';
+  files.forEach(({ name, path, blob }) => {
+    const url = URL.createObjectURL(blob);
+    urls.push(url);
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.className = 'result-name';
+    label.textContent = path || name;
+    label.title = path || name;
+    const size = document.createElement('span');
+    size.className = 'result-size';
+    size.textContent = formatBytes(blob.size);
+    const a = document.createElement('a');
+    a.className = 'btn';
+    a.href = url;
+    a.download = name;
+    a.textContent = 'Download';
+    li.append(label, size, a);
+    list.appendChild(li);
+  });
+  resultUrls.set(panel, urls);
+
+  link.hidden = true;
+  list.hidden = false;
+  if (info) info.textContent = infoText;
+  if (count) count.textContent = String(files.length);
+  if (all) {
+    all.hidden = false;
+    all.onclick = () => enqueue(panel, files.map((f) => f.name));
+  }
+  box.hidden = false;
+
+  if (auto) enqueue(panel, files.map((f) => f.name));
+  return urls;
+}
+
+/** Fire the rendered per-file anchors one at a time. */
+function enqueue(panel, names) {
+  const { list } = resultParts(panel);
+  if (!list) return;
+  if (draining.has(panel)) return; // a click while the queue is running must not duplicate it
+  draining.add(panel);
+  downloadQueue.set(panel, [...names]);
+  drain(panel);
+}
+
+function drain(panel) {
+  const queue = downloadQueue.get(panel) || [];
+  const next = queue.shift();
+  if (!next) {
+    downloadQueue.delete(panel);
+    draining.delete(panel);
+    return;
+  }
+  const { list } = resultParts(panel);
+  const anchors = list ? [...list.querySelectorAll('a[download]')] : [];
+  const match = anchors.find((a) => a.download === next);
+  // The click must stay inside the user gesture on the first file; later files
+  // are spaced out so Chrome treats them as separate downloads.
+  if (match) match.click();
+  setTimeout(() => drain(panel), 300);
+}
+
 export function clearResult(panel) {
   const prev = resultUrls.get(panel);
   if (prev) {
-    URL.revokeObjectURL(prev);
+    prev.forEach((url) => URL.revokeObjectURL(url));
     resultUrls.delete(panel);
   }
-  const box = panel.querySelector('[data-result]');
+  downloadQueue.delete(panel);
+  draining.delete(panel);
+  const { box, link, all, list, info } = resultParts(panel);
+  if (all) all.onclick = null;
+  if (list) {
+    list.textContent = '';
+    list.hidden = true;
+  }
+  if (link) link.hidden = false;
+  if (info) info.textContent = '';
   if (box) box.hidden = true;
 }
 

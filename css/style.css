@@ -344,6 +344,36 @@ fieldset.field {
 }
 .result-info { color: var(--muted); font-size: 12.5px; }
 
+.result-list {
+  flex-basis: 100%;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 320px;
+  overflow: auto;
+}
+.result-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg, transparent);
+}
+.result-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.result-size { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.result-list .btn { padding: 4px 10px; font-size: 12.5px; }
+
 .status { min-height: 1.4em; font-size: 0.92rem; margin: 10px 0 0; color: var(--muted); }
 .status.error { color: var(--err); }
 .status.ok { color: var(--ok); }

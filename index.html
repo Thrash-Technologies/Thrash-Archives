@@ -28,7 +28,7 @@
       <button type="button" class="nav-btn" data-nav="inspector">Content&nbsp;Inspector</button>
       <button type="button" class="nav-btn nav-about" data-nav="about">About</button>
     </nav>
-    <span class="badge">MIT · v1.0</span>
+    <span class="badge">MIT · v1.1</span>
   </header>
 
   <main id="main" class="main">
@@ -36,7 +36,7 @@
     <!-- ZIP EXTRACTOR -->
     <section class="tool" id="tool-zip-extract" data-feature="zip-extract" hidden>
       <h1>ZIP Extractor</h1>
-      <p class="hint">Open a ZIP archive, browse its contents, and extract individual, selected, or all files. Folder structure is preserved.</p>
+      <p class="hint">Open a ZIP archive, browse its contents, and extract individual, selected, or all files. Each extracted file downloads on its own — nothing is re-zipped.</p>
       <div class="drop" data-drop>
         <input type="file" id="ze-input" class="file-input" accept=".zip,application/zip,application/x-zip-compressed">
         <label for="ze-input" class="btn">Choose a ZIP file</label>
@@ -60,7 +60,9 @@
       <div class="progress" data-progress hidden><div class="bar"></div></div>
       <div class="result" data-result hidden>
         <a class="btn primary" data-download>Download extracted</a>
+        <button type="button" class="btn primary" data-download-all hidden>Download all (<span data-download-count>0</span>)</button>
         <span class="result-info" data-result-info></span>
+        <ul class="result-list" data-result-list hidden aria-label="Extracted files"></ul>
       </div>
       <p class="status" data-status role="status" aria-live="polite"></p>
     </section>
@@ -98,7 +100,7 @@
     <!-- TAR EXTRACTOR -->
     <section class="tool" id="tool-tar-extract" data-feature="tar-extract" hidden>
       <h1>TAR Extractor</h1>
-      <p class="hint">Open <code>.tar</code>, <code>.tar.gz</code> or <code>.tgz</code>. Preview contents and extract individual or all files.</p>
+      <p class="hint">Open <code>.tar</code>, <code>.tar.gz</code> or <code>.tgz</code>. Preview contents and extract individual or all files. Each file downloads separately, never as a new archive.</p>
       <div class="drop" data-drop>
         <input type="file" id="ta-input" class="file-input" accept=".tar,.tar.gz,.tgz,application/x-tar,application/gzip,application/x-gzip">
         <label for="ta-input" class="btn">Choose a TAR file</label>
@@ -122,7 +124,9 @@
       <div class="progress" data-progress hidden><div class="bar"></div></div>
       <div class="result" data-result hidden>
         <a class="btn primary" data-download>Download extracted</a>
+        <button type="button" class="btn primary" data-download-all hidden>Download all (<span data-download-count>0</span>)</button>
         <span class="result-info" data-result-info></span>
+        <ul class="result-list" data-result-list hidden aria-label="Extracted files"></ul>
       </div>
       <p class="status" data-status role="status" aria-live="polite"></p>
     </section>
