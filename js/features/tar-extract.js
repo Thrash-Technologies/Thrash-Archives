@@ -35,7 +35,7 @@ export async function init(panel) {
   }
 
   bindPicker(panel, async (files) => {
-    const { file, kind: k } = validateArchiveFile(files, ['tar', 'tar.gz', 'gz']);
+    const { file, kind: k } = validateArchiveFile(files, ['tar', 'tar.gz', 'tgz']);
     kind = k;
     fileName = file.name;
     try {
@@ -53,6 +53,8 @@ export async function init(panel) {
       div.className = 'tree-node' + (e.directory ? ' folder' : ' file');
       if (e.directory) {
         div.textContent = 'Folder: ' + e.name;
+      } else if (e.link) {
+        div.textContent = 'Link: ' + e.name;
       } else {
         const cb = document.createElement('input');
         cb.type = 'checkbox';
@@ -76,7 +78,7 @@ export async function init(panel) {
         wanted = [...selected];
         if (!wanted.length) throw new Error('Select at least one entry.');
       } else {
-        wanted = entriesCache.filter((e) => !e.directory).map((e) => e.name);
+        wanted = entriesCache.filter((e) => !e.directory && !e.link).map((e) => e.name);
       }
       const bad = wanted.filter((n) => !sanitizeEntryPath(n).safe);
       if (bad.length) throw new Error('Unsafe entry path: ' + bad[0]);

@@ -31,7 +31,10 @@ export async function init(panel) {
         work = await runOp('gzipDecompress', work);
         entries = [{ name: file.name.replace(/\.gz$/i, '') || 'decompressed', size: work.byteLength, compressed: bytes.byteLength, directory: false, modified: null, kind: 'gz' }];
       } else {
-        if (kind === 'tar.gz' || kind === 'tgz') work = await runOp('gzipDecompress', work);
+        if (kind === 'tar.gz' || kind === 'tgz') {
+          work = await runOp('gzipDecompress', work);
+          kind = 'tar';
+        }
         if (kind === 'zip') ({ entries } = await runOp('listZip', work));
         else if (kind === 'tar') ({ entries } = await runOp('listTar', work));
         else if (kind === 'rar') ({ entries } = await runOp('listRar', work));

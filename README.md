@@ -87,7 +87,7 @@ thrash-archive/
 | RAR | No | Yes | Yes |
 | 7z | No | Yes | Yes |
 
-RAR and 7z support is extraction and inspection only in v1.0. Password-protected archives are not supported in v1.0.
+RAR and 7z support is extraction and inspection only in v1.0. Password-protected archives are not supported in v1.0. Symlinks and hardlinks inside TAR archives are listed as links and are not extracted as files.
 
 ## Browser support
 

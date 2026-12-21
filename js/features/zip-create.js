@@ -66,7 +66,8 @@ export async function init(panel) {
     try {
       status(panel, 'Creating ZIP…');
       progress(panel, 'indeterminate');
-      const level = parseInt(levelSelect.value, 10) || 6;
+      const parsed = parseInt(levelSelect.value, 10);
+      const level = Number.isNaN(parsed) ? 6 : parsed;
       const fileEntries = entries.map((e) => ({ name: e.name.trim() || e.file.name, data: e.data }));
       const zipBytes = await runOp('createZip', fileEntries, level);
       const blob = new Blob([zipBytes], { type: 'application/zip' });
