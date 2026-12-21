@@ -173,7 +173,7 @@ function readTarEntries(bytes) {
 
     if (!isDir && typeflag !== '0' && typeflag !== '\0') {
       // skip non-regular entries (symlinks, etc.) but record them
-      entries.push({ name: fullName, size, compressed: size, directory: false, modified: null, kind: 'tar', type: typeflag });
+      entries.push({ name: fullName, size, compressed: size, directory: false, modified: null, kind: 'tar', type: typeflag, link: true });
       const pad = Math.ceil(size / 512) * 512;
       pos += 512 + pad;
       continue;
@@ -210,7 +210,7 @@ export function extractTar(bytes, entryNames) {
   const out = {};
   const wanted = entryNames && entryNames.length ? new Set(entryNames) : null;
   for (const e of all) {
-    if (e.directory) continue;
+    if (e.directory || e.link) continue;
     if (wanted && !wanted.has(e.name)) continue;
     out[e.name] = data.subarray(e._offset, e._offset + e._length).slice();
   }
@@ -387,7 +387,7 @@ export function inspectArchive(bytes, kind, entries) {
   const top10 = largest.slice(0, 10);
 
   const ratio = compressed > 0 ? (uncompressed / compressed).toFixed(2) : '∞';
-  const savings = compressed > 0 ? ((1 - compressed / uncompressed) * 100).toFixed(1) : 0;
+  const savings = compressed > 0 && uncompressed > 0 ? ((1 - compressed / uncompressed) * 100).toFixed(1) : 0;
 
   return {
     kind,

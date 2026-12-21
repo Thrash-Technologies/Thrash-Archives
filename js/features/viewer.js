@@ -19,14 +19,20 @@ export async function init(panel) {
   async function loadArchive(bytes, k) {
     archiveBytes = bytes;
     kind = k;
+    extracted = null;
     status(panel, 'Reading archive…');
     try {
       let work = bytes;
-      if (kind === 'tar.gz' || kind === 'tgz') work = await runOp('gzipDecompress', work);
+      if (kind === 'tar.gz' || kind === 'tgz') {
+        work = await runOp('gzipDecompress', work);
+        kind = 'tar';
+        archiveBytes = work;
+      }
       if (kind === 'gz') {
         // single-file gzip: decompress, one synthetic entry
         const data = await runOp('gzipDecompress', work);
         entries = [{ name: fileName.replace(/\.gz$/i, '') || 'decompressed', size: data.length, compressed: work.length, directory: false, modified: null, kind: 'gz', _data: data }];
+        if (meta) meta.textContent = `${fileName} — 1 entry(ies)`;
         render();
         status(panel, 'Ready.', 'ok');
         return;
@@ -38,11 +44,14 @@ export async function init(panel) {
       else if (kind === '7z') result = await runOp('list7z', work);
       else throw new Error('Unsupported archive type.');
       entries = result.entries;
+      if (meta) meta.textContent = `${fileName} — ${entries.length} entry(ies)`;
       render();
       status(panel, 'Ready.', 'ok');
     } catch (err) {
       archiveBytes = null;
       entries = [];
+      extracted = null;
+      if (meta) meta.textContent = '';
       tree.textContent = '';
       select.textContent = '';
       status(panel, friendlyError(err), 'error');
@@ -50,7 +59,7 @@ export async function init(panel) {
   }
 
   bindPicker(panel, async (files) => {
-    const { file, kind: k } = validateArchiveFile(files, ['zip', 'tar', 'tar.gz', 'gz', 'rar', '7z']);
+    const { file, kind: k } = validateArchiveFile(files, ['zip', 'tar', 'tar.gz', 'tgz', 'gz', 'rar', '7z']);
     kind = k;
     fileName = file.name;
     try {
@@ -63,12 +72,12 @@ export async function init(panel) {
   function render() {
     tree.textContent = '';
     select.textContent = '';
-    const fileEntries = entries.filter((e) => !e.directory);
+    const fileEntries = entries.filter((e) => !e.directory && !e.link);
     entries.forEach((e) => {
       const div = document.createElement('div');
       div.className = 'tree-node' + (e.directory ? ' folder' : ' file');
-      div.textContent = (e.directory ? 'Folder: ' : 'File: ') + e.name;
-      if (!e.directory) {
+      div.textContent = (e.directory ? 'Folder: ' : e.link ? 'Link: ' : 'File: ') + e.name;
+      if (!e.directory && !e.link) {
         div.style.cursor = 'pointer';
         div.addEventListener('click', () => { select.value = e.name; select.dispatchEvent(new Event('change')); });
       }

@@ -34,7 +34,7 @@ export async function init(panel) {
       const base = fileName.replace(/\.gz$/i, '') || 'archive';
       download(panel, new Blob([compressed], { type: 'application/gzip' }),
         `${base}.gz`,
-        `original ${formatBytes(sourceBytes.length)} → compressed ${formatBytes(compressed.length)}`);
+        `original ${formatBytes(sourceBytes.byteLength)} → compressed ${formatBytes(compressed.length)}`);
       status(panel, 'Compressed.', 'ok');
     } catch (err) {
       status(panel, friendlyError(err), 'error');
