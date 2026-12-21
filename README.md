@@ -21,8 +21,8 @@
 
 ## Features
 
-- **ZIP Extractor & Creator** — open and build ZIPs, rename entries, set compression level. Extraction delivers every entry as an individual download, one at a time — a multi-file archive is never re-bundled into a new ZIP.
-- **TAR Extractor** — open `.tar`, `.tar.gz`, `.tgz`, extract selected or all files, each downloaded as its own file.
+- **ZIP Extractor & Creator** — open one or many ZIPs and build new ones, rename entries, set compression level. Batch extraction combines the files of every archive into one result list; each entry downloads on its own — a multi-file archive is never re-bundled into a new ZIP.
+- **TAR Extractor** — open one or many `.tar`, `.tar.gz` or `.tgz` archives, extract selected or all files, each downloaded as its own file.
 - **GZIP Compressor** — compress one or more files to `.gz`, choose level, see before/after sizes, and download each result or all together.
 - **Archive Viewer & Inspector** — preview text, navigate folders, counts, sizes, ratio, largest entries, safety warnings.
 - **RAR & 7z Extractors** — extraction and inspection via WASM engines bundled in `vendor/` and loaded on demand; read-only in v1.0.

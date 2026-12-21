@@ -36,11 +36,11 @@
     <!-- ZIP EXTRACTOR -->
     <section class="tool" id="tool-zip-extract" data-feature="zip-extract" hidden>
       <h1>ZIP Extractor</h1>
-      <p class="hint">Open a ZIP archive, browse its contents, and extract individual, selected, or all files. Each extracted file downloads on its own — nothing is re-zipped.</p>
+      <p class="hint">Open one or more ZIP archives, browse their contents, and extract individual, selected, or all files. Each extracted file downloads on its own — nothing is re-zipped.</p>
       <div class="drop" data-drop>
-        <input type="file" id="ze-input" class="file-input" accept=".zip,application/zip,application/x-zip-compressed">
-        <label for="ze-input" class="btn">Choose a ZIP file</label>
-        <span class="hint">or drop it here</span>
+        <input type="file" id="ze-input" class="file-input" accept=".zip,application/zip,application/x-zip-compressed" multiple>
+        <label for="ze-input" class="btn">Choose ZIP file(s)</label>
+        <span class="hint">or drop them here</span>
       </div>
       <p class="file-meta" data-file-meta></p>
       <div class="field">
@@ -100,11 +100,11 @@
     <!-- TAR EXTRACTOR -->
     <section class="tool" id="tool-tar-extract" data-feature="tar-extract" hidden>
       <h1>TAR Extractor</h1>
-      <p class="hint">Open <code>.tar</code>, <code>.tar.gz</code> or <code>.tgz</code>. Preview contents and extract individual or all files. Each file downloads separately, never as a new archive.</p>
+      <p class="hint">Open one or more <code>.tar</code>, <code>.tar.gz</code> or <code>.tgz</code> archives. Preview contents and extract individual or all files. Each file downloads separately, never as a new archive.</p>
       <div class="drop" data-drop>
-        <input type="file" id="ta-input" class="file-input" accept=".tar,.tar.gz,.tgz,application/x-tar,application/gzip,application/x-gzip">
-        <label for="ta-input" class="btn">Choose a TAR file</label>
-        <span class="hint">or drop it here</span>
+        <input type="file" id="ta-input" class="file-input" accept=".tar,.tar.gz,.tgz,application/x-tar,application/gzip,application/x-gzip" multiple>
+        <label for="ta-input" class="btn">Choose TAR file(s)</label>
+        <span class="hint">or drop them here</span>
       </div>
       <p class="file-meta" data-file-meta></p>
       <div class="field">
