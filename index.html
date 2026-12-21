@@ -134,13 +134,14 @@
     <!-- GZIP COMPRESSOR -->
     <section class="tool" id="tool-gzip-compress" data-feature="gzip-compress" hidden>
       <h1>GZIP Compressor</h1>
-      <p class="hint">Compress a single file into <code>.gz</code>. Original and compressed sizes are shown before download.</p>
+      <p class="hint">Compress one or more files into <code>.gz</code>. Original and compressed sizes are shown before download.</p>
       <div class="drop" data-drop>
-        <input type="file" id="gz-input" class="file-input" accept="*">
-        <label for="gz-input" class="btn">Choose a file</label>
-        <span class="hint">or drop it here</span>
+        <input type="file" id="gz-input" class="file-input" accept="*" multiple>
+        <label for="gz-input" class="btn">Choose file(s)</label>
+        <span class="hint">or drop them here</span>
       </div>
       <p class="file-meta" data-file-meta></p>
+      <ul class="file-list" data-file-list aria-label="Files to compress"></ul>
       <div class="field">
         <label for="gz-level">Compression level</label>
         <select id="gz-level">
@@ -155,7 +156,9 @@
       <div class="progress" data-progress hidden><div class="bar"></div></div>
       <div class="result" data-result hidden>
         <a class="btn primary" data-download>Download .gz</a>
+        <button type="button" class="btn primary" data-download-all hidden>Download all (<span data-download-count>0</span>)</button>
         <span class="result-info" data-result-info></span>
+        <ul class="result-list" data-result-list hidden aria-label="Compressed files"></ul>
       </div>
       <p class="status" data-status role="status" aria-live="polite"></p>
     </section>

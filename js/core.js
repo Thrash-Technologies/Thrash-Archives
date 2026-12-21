@@ -292,3 +292,60 @@ export function bindScope(select, input) {
 export function entrySpec(select, input) {
   return select.value === 'all' ? 'all' : input.value;
 }
+
+/* ---------- remembered settings ---------- */
+
+const STORE_PREFIX = 'thrash-archives:';
+
+/**
+ * Persist simple option controls (selects, radios, checkboxes) in localStorage
+ * and restore them on load. Storage failures are ignored so private mode works.
+ */
+export function rememberOptions(panel, key) {
+  const controls = () => [...panel.querySelectorAll('select[id], input[type="radio"][name], input[type="checkbox"][id]')];
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE_PREFIX + key) || '{}') || {}; } catch { saved = {}; }
+
+  controls().forEach((el) => {
+    if (el.type === 'radio') {
+      const v = saved['radio:' + el.name];
+      if (v !== undefined && el.value === v) el.checked = true;
+    } else if (el.type === 'checkbox') {
+      if (saved['check:' + el.id] !== undefined) el.checked = !!saved['check:' + el.id];
+    } else if (saved[el.id] !== undefined && [...el.options].some((o) => o.value === saved[el.id])) {
+      el.value = saved[el.id];
+    }
+  });
+
+  const save = () => {
+    const data = {};
+    controls().forEach((el) => {
+      if (el.type === 'radio') {
+        if (el.checked) data['radio:' + el.name] = el.value;
+      } else if (el.type === 'checkbox') {
+        data['check:' + el.id] = el.checked;
+      } else {
+        data[el.id] = el.value;
+      }
+    });
+    try { localStorage.setItem(STORE_PREFIX + key, JSON.stringify(data)); } catch { /* storage blocked */ }
+  };
+  controls().forEach((el) => el.addEventListener('change', save));
+}
+
+/** Ctrl/Cmd+Enter runs the primary action of the visible tool. */
+export function bindShortcut() {
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
+    const target = e.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+      if (!(target.tagName === 'INPUT' && target.type === 'file')) return;
+    }
+    const panel = [...document.querySelectorAll('.tool')].find((p) => !p.hidden);
+    if (!panel) return;
+    const btn = panel.querySelector('.actions .btn.primary');
+    if (!btn || btn.disabled) return;
+    e.preventDefault();
+    btn.click();
+  });
+}

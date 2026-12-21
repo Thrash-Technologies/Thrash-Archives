@@ -23,7 +23,7 @@
 
 - **ZIP Extractor & Creator** — open and build ZIPs, rename entries, set compression level. Extraction delivers every entry as an individual download, one at a time — a multi-file archive is never re-bundled into a new ZIP.
 - **TAR Extractor** — open `.tar`, `.tar.gz`, `.tgz`, extract selected or all files, each downloaded as its own file.
-- **GZIP Compressor** — compress a single file to `.gz`, choose level, see before/after sizes.
+- **GZIP Compressor** — compress one or more files to `.gz`, choose level, see before/after sizes, and download each result or all together.
 - **Archive Viewer & Inspector** — preview text, navigate folders, counts, sizes, ratio, largest entries, safety warnings.
 - **RAR & 7z Extractors** — extraction and inspection via WASM engines bundled in `vendor/` and loaded on demand; read-only in v1.0.
 
@@ -53,6 +53,8 @@ Open <http://localhost:8080> and pick a tool from the nav bar.
 ## Usage
 
 Choose a tool, load an archive (or files), adjust options, press the action button, download the result. Drag-and-drop works everywhere but stays optional — every file picker uses the standard browser dialog.
+
+Options are remembered in local storage for your next visit. Press `Ctrl+Enter` (`Cmd+Enter` on macOS) to run the active tool.
 
 ## Project structure
 

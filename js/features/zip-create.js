@@ -1,10 +1,11 @@
 /* Thrash Archive Tools — feature: ZIP Creator */
-import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError } from '../core.js';
+import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, rememberOptions } from '../core.js';
 import { bindPicker, readFileBytes } from '../file-handler.js';
 
 export async function init(panel) {
   const list = panel.querySelector('[data-file-list]');
   const levelSelect = panel.querySelector('#compression-level');
+  rememberOptions(panel, 'zip-create');
   let entries = []; // { file, data, name }
 
   bindPicker(panel, async (files) => {
