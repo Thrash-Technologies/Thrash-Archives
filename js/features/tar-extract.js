@@ -1,5 +1,5 @@
 /* Thrash Archive Tools — feature: TAR Extractor */
-import { status, progress, download, downloadMany, uniqueName, formatBytes, runOp, friendlyError } from '../core.js';
+import { status, progress, download, downloadMany, uniqueName, formatBytes, runOp, friendlyError, rememberOptions } from '../core.js';
 import { bindPicker, readFileBytes, validateArchiveFile, sanitizeEntryPath, detectKind } from '../file-handler.js';
 
 export async function init(panel) {
@@ -10,6 +10,7 @@ export async function init(panel) {
   const tree = panel.querySelector('[data-tree]');
   const meta = panel.querySelector('[data-file-meta]');
   const modeSelect = panel.querySelector('#tar-mode');
+  rememberOptions(panel, 'tar-extract');
 
   let entriesCache = [];
 

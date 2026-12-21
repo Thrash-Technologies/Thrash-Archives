@@ -4,7 +4,7 @@
  * Feature code and vendor libraries are fetched only when first needed.
  */
 
-import { friendlyError, status } from './core.js';
+import { friendlyError, status, bindShortcut } from './core.js';
 
 const FEATURE_MODULES = new Set([
   'zip-extract', 'zip-create', 'tar-extract', 'gzip-compress', 'viewer', 'inspector'
@@ -75,5 +75,6 @@ function registerServiceWorker() {
 }
 
 wireNav();
+bindShortcut();
 open(location.hash.slice(1) || 'zip-extract');
 registerServiceWorker();
