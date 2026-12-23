@@ -17,15 +17,6 @@ export function readFileBytes(file) {
   });
 }
 
-const ARCHIVE_TYPES = {
-  zip: ['application/zip', 'application/x-zip-compressed'],
-  tar: ['application/x-tar'],
-  gz: ['application/gzip', 'application/x-gzip'],
-  'tar.gz': ['application/gzip', 'application/x-gzip', 'application/x-tar'],
-  rar: ['application/rar', 'application/x-rar-compressed'],
-  '7z': ['application/x-7z-compressed', 'application/7z']
-};
-
 function mimeForName(name) {
   const lower = (name || '').toLowerCase();
   if (lower.endsWith('.zip')) return 'zip';
@@ -35,13 +26,6 @@ function mimeForName(name) {
   if (lower.endsWith('.rar')) return 'rar';
   if (lower.endsWith('.7z')) return '7z';
   return null;
-}
-
-export function isArchiveFile(file) {
-  const kind = mimeForName(file.name);
-  if (!kind) return false;
-  const types = ARCHIVE_TYPES[kind];
-  return types.includes(file.type) || true; // accept by extension always
 }
 
 /** Detect archive kind by extension (honours compound .tar.gz / .tgz). */
@@ -69,7 +53,7 @@ export function validateFiles(files, allowed) {
  * (the picker handlers receive an array) and returns { file, kind }.
  */
 export function validateArchiveFile(fileOrFiles, allowed) {
-  const files = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles];
+  const files = fileOrFiles instanceof File ? [fileOrFiles] : Array.from(fileOrFiles || []);
   if (files.length > 1) {
     throw new Error('Please select a single archive file.');
   }
@@ -78,20 +62,56 @@ export function validateArchiveFile(fileOrFiles, allowed) {
 
 /* ---------- drag & drop (optional enhancement) ---------- */
 
-export function bindPicker(panel, handler) {
-  const zone = panel.querySelector('[data-drop]');
-  const input = panel.querySelector('.file-input');
-  if (!input) return;
+/** Path of a picked file relative to the folder it came from, or just its name. */
+export function relativePath(file) {
+  return droppedPaths.get(file) || file.webkitRelativePath || file.name;
+}
 
-  input.addEventListener('change', async () => {
+const droppedPaths = new WeakMap();
+
+/** Collect every file below the dropped items, walking into folders. */
+async function filesFromDrop(dataTransfer) {
+  const items = Array.from(dataTransfer.items || []);
+  // Both calls must happen before the first await: the item list is cleared afterwards.
+  const roots = items.map((item) => (item.webkitGetAsEntry ? item.webkitGetAsEntry() : null)).filter(Boolean);
+  const plain = Array.from(dataTransfer.files || []);
+  if (!roots.some((entry) => entry.isDirectory)) return plain;
+
+  const out = [];
+  const walk = async (entry) => {
+    if (entry.isFile) {
+      const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+      droppedPaths.set(file, entry.fullPath.replace(/^\//, ''));
+      out.push(file);
+      return;
+    }
+    const reader = entry.createReader();
+    for (;;) { // readEntries returns the folder in batches until it is empty
+      const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+      if (!batch.length) break;
+      for (const child of batch) await walk(child);
+    }
+  };
+  for (const root of roots) await walk(root);
+  return out;
+}
+
+/** Wire the file input(s) and drop zone. With folders: true, dropped folders are expanded. */
+export function bindPicker(panel, handler, { folders = false } = {}) {
+  const zone = panel.querySelector('[data-drop]');
+  const inputs = panel.querySelectorAll('.file-input');
+  if (!inputs.length) return;
+
+  inputs.forEach((input) => input.addEventListener('change', async () => {
     const files = Array.from(input.files || []);
     input.value = '';
+    if (!files.length) return;
     try {
       await handler(files);
     } catch (err) {
       handlerError(panel, err);
     }
-  });
+  }));
 
   if (!zone) return;
   let depth = 0;
@@ -112,7 +132,8 @@ export function bindPicker(panel, handler) {
     depth = 0;
     zone.classList.remove('dragover');
     try {
-      await handler(e.dataTransfer && e.dataTransfer.files);
+      const files = folders ? await filesFromDrop(e.dataTransfer) : Array.from(e.dataTransfer.files);
+      if (files.length) await handler(files);
     } catch (err) {
       handlerError(panel, err);
     }
@@ -142,19 +163,19 @@ export function isTextEntry(name) {
 
 /* ---------- path safety ---------- */
 
-const TRAVERSAL = /(\.\.\\|\.\/|^\/|^[A-Za-z]:[\\/]|\\$)/;
-
 /**
  * Sanitise an archive entry path. Returns { safe, reason, cleanPath }.
- * Blocks absolute paths, drive letters, and .. components.
+ * Blocks absolute paths, drive letters, and .. components. "." components
+ * (as in "./file.txt", which tar writes for "tar -cf x.tar .") are harmless
+ * and are dropped.
  */
 export function sanitizeEntryPath(entryPath) {
-  const clean = String(entryPath).replace(/\\/g, '/').replace(/\/+/g, '/').replace(/\/$/, '');
-  if (!clean || clean === '.' || clean === '/') return { safe: false, reason: 'Empty or root path.' };
-  if (TRAVERSAL.test(clean)) return { safe: false, reason: 'Unsafe path (traversal or absolute).' };
-  const parts = clean.split('/');
-  if (parts.some((p) => p === '..')) return { safe: false, reason: 'Unsafe path (parent reference).' };
-  return { safe: true, reason: null, cleanPath: clean };
+  const path = String(entryPath).replace(/\\/g, '/');
+  if (path.startsWith('/') || /^[A-Za-z]:(\/|$)/.test(path)) return { safe: false, reason: 'Unsafe path (absolute).' };
+  const parts = path.split('/').filter((p) => p && p !== '.');
+  if (!parts.length) return { safe: false, reason: 'Empty or root path.' };
+  if (parts.includes('..')) return { safe: false, reason: 'Unsafe path (parent reference).' };
+  return { safe: true, reason: null, cleanPath: parts.join('/') };
 }
 
 /** Warn when total uncompressed size is suspiciously large (zip bomb). */

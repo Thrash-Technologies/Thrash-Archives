@@ -1,5 +1,5 @@
 /* Thrash Archive Tools — feature: TAR Extractor (single or batch) */
-import { status, progress, download, downloadMany, uniqueName, formatBytes, runOp, friendlyError, rememberOptions } from '../core.js';
+import { status, progress, download, downloadMany, uniqueName, baseName, formatBytes, runOp, friendlyError, rememberOptions } from '../core.js';
 import { bindPicker, readFileBytes, validateFiles, sanitizeEntryPath } from '../file-handler.js';
 
 export async function init(panel) {
@@ -47,11 +47,11 @@ export async function init(panel) {
           }
           const { entries } = await runOp('listTar', bytes);
           archives.push({ file, bytes, entries });
-        } catch {
-          failed.push(file.name);
+        } catch (err) {
+          failed.push(`${file.name}: ${friendlyError(err)}`);
         }
       }
-      if (!archives.length) throw new Error('No archives could be read.');
+      if (!archives.length) throw new Error(failed[0] || 'No archives could be read.');
       updateMode();
       if (archives.length === 1) {
         const { file, entries } = archives[0];
@@ -93,7 +93,7 @@ export async function init(panel) {
         div.appendChild(cb);
         const name = document.createElement('span'); name.textContent = e.name; div.appendChild(name);
         const size = document.createElement('span'); size.className = 'fsize'; size.textContent = formatBytes(e.size); div.appendChild(size);
-        const t = document.createElement('span'); t.className = 'kind'; t.textContent = e.type || 'tar'; div.appendChild(t);
+        const t = document.createElement('span'); t.className = 'kind'; t.textContent = 'tar'; div.appendChild(t);
       }
       tree.appendChild(div);
     });
@@ -128,7 +128,7 @@ export async function init(panel) {
         status(panel, `Extracting ${file.name} (${i + 1} of ${archives.length})…`);
         progress(panel, (i / archives.length) * 100);
         try {
-          const wanted = entries.filter((e) => !e.directory && !e.link).map((e) => e.name);
+          const wanted = [...new Set(entries.filter((e) => !e.directory && !e.link).map((e) => e.name))];
           if (!wanted.length) {
             failed.push(`${file.name}: no files`);
             continue;
@@ -176,14 +176,19 @@ export async function init(panel) {
     const { bytes: archiveBytes, entries: entriesCache } = archives[0];
     try {
       let wanted = null;
+      let skippedUnsafe = 0;
       if (modeSelect.value === 'selected') {
         wanted = [...selected];
         if (!wanted.length) throw new Error('Select at least one entry.');
+        const bad = wanted.filter((n) => !sanitizeEntryPath(n).safe);
+        if (bad.length) throw new Error('Unsafe entry path: ' + bad[0]);
       } else {
-        wanted = entriesCache.filter((e) => !e.directory && !e.link).map((e) => e.name);
+        const names = [...new Set(entriesCache.filter((e) => !e.directory && !e.link).map((e) => e.name))];
+        if (!names.length) throw new Error('No extractable files in archive.');
+        wanted = names.filter((n) => sanitizeEntryPath(n).safe);
+        skippedUnsafe = names.length - wanted.length;
+        if (!wanted.length) throw new Error('Every entry in this archive has an unsafe path.');
       }
-      const bad = wanted.filter((n) => !sanitizeEntryPath(n).safe);
-      if (bad.length) throw new Error('Unsafe entry path: ' + bad[0]);
 
       status(panel, `Extracting ${wanted.length} file(s)…`);
       progress(panel, 'indeterminate');
@@ -197,7 +202,7 @@ export async function init(panel) {
         if (!data) throw new Error('Entry not found: ' + name);
         const clean = sanitizeEntryPath(name);
         if (!clean.safe) throw new Error('Unsafe entry path: ' + name);
-        download(panel, new Blob([data]), clean.cleanPath, `${formatBytes(data.length)}`);
+        download(panel, new Blob([data]), baseName(clean.cleanPath), `${formatBytes(data.length)}`);
         status(panel, 'Extracted.', 'ok');
       } else {
         // One file per entry — never re-bundle what was just unpacked.
@@ -207,7 +212,6 @@ export async function init(panel) {
           const data = extracted[name];
           if (!data) continue;
           const clean = sanitizeEntryPath(name);
-          if (!clean.safe) continue;
           files.push({
             name: uniqueName(clean.cleanPath, used),
             path: clean.cleanPath,
@@ -217,7 +221,8 @@ export async function init(panel) {
         if (!files.length) throw new Error('No files were extracted.');
         const total = files.reduce((sum, f) => sum + f.blob.size, 0);
         downloadMany(panel, files, `${files.length} file(s), ${formatBytes(total)}`);
-        status(panel, `Extracted ${files.length} file(s) — download them one by one.`, 'ok');
+        const note = skippedUnsafe ? ` ${skippedUnsafe} entry(ies) with an unsafe path were skipped.` : '';
+        status(panel, `Extracted ${files.length} file(s) — download them one by one.${note}`, skippedUnsafe ? 'error' : 'ok');
       }
     } catch (err) {
       status(panel, friendlyError(err), 'error');

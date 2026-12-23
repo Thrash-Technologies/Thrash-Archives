@@ -1,5 +1,5 @@
 /* Thrash Archive Tools — feature: GZIP Compressor */
-import { status, progress, download, downloadMany, formatBytes, nowStamp, runOp, friendlyError, rememberOptions } from '../core.js';
+import { status, progress, download, downloadMany, uniqueName, formatBytes, runOp, friendlyError, rememberOptions } from '../core.js';
 import { bindPicker, readFileBytes } from '../file-handler.js';
 
 export async function init(panel) {
@@ -61,6 +61,7 @@ export async function init(panel) {
     const level = parseInt(levelSelect.value, 10) || 6;
     const results = [];
     const failed = [];
+    const used = new Set();
     try {
       status(panel, 'Compressing…');
       progress(panel, 'indeterminate');
@@ -69,10 +70,10 @@ export async function init(panel) {
         status(panel, `Compressing ${file.name} (${i + 1} of ${queue.length})…`);
         try {
           const compressed = await runOp('gzipCompress', bytes, level);
-          const base = file.name.replace(/\.gz$/i, '') || 'archive';
+          const name = uniqueName(`${file.name}.gz`, used);
           results.push({
-            name: `${base}.gz`,
-            path: `${base}.gz — ${formatBytes(bytes.byteLength)} → ${formatBytes(compressed.length)}`,
+            name,
+            path: `${name} — ${formatBytes(bytes.byteLength)} → ${formatBytes(compressed.length)}`,
             blob: new Blob([compressed], { type: 'application/gzip' }),
           });
         } catch (err) {
@@ -92,7 +93,7 @@ export async function init(panel) {
       if (failed.length) {
         status(panel, `Compressed ${results.length} file(s); ${failed.length} failed (${failed[0]}).`, 'error');
       } else {
-        status(panel, results.length > 1 ? 'Compressed.' : 'Compressed.', 'ok');
+        status(panel, 'Compressed.', 'ok');
       }
     } catch (err) {
       status(panel, friendlyError(err), 'error');

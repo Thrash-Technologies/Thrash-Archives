@@ -217,8 +217,8 @@ export function nowStamp() {
 
 export function friendlyError(err) {
   const msg = String((err && err.message) || err || 'Unknown error');
-  if (/password|encrypted/i.test(msg)) return 'This archive is password-protected. Encryption is not supported in v1.0.';
-  if (/not a (valid )?(zip|tar|rar|7z|gz|gzip)|invalid|bad magic|signature|corrupt|truncat/i.test(msg)) return "This file doesn't appear to be a valid archive.";
+  if (/password|encrypted/i.test(msg)) return 'This archive is password-protected. Encrypted archives are not supported.';
+  if (/not a (valid )?(zip|tar|rar|7z|gz|gzip)|invalid|bad magic|signature|corrupt|truncat|central directory|unexpected EOF/i.test(msg)) return "This file doesn't appear to be a valid archive.";
   if (/memory|allocation|RangeError|out of memory/i.test(msg)) return 'Ran out of browser memory. Try a smaller archive.';
   if (/worker/i.test(msg)) return 'Processing failed to start. Reload the page and try again.';
   if (/failed to load|library/i.test(msg)) return 'A required library failed to load. Check your connection once, then reload.';

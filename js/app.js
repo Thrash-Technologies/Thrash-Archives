@@ -10,14 +10,27 @@ const FEATURE_MODULES = new Set([
   'zip-extract', 'zip-create', 'tar-extract', 'gzip-compress', 'viewer', 'inspector'
 ]);
 
-const initialized = new Set();
-const cache = new Map(); // feature name -> module promise
+const DEFAULT_FEATURE = 'zip-extract';
+const ready = new Map(); // feature name -> promise of its loaded and initialised module
 
+/** Load and initialise a feature once. A failed attempt is forgotten so it can be retried. */
 function loadFeature(name) {
-  if (!cache.has(name)) {
-    cache.set(name, import(`./features/${name}.js`));
+  if (!ready.has(name)) {
+    const attempt = (async () => {
+      const mod = await import(`./features/${name}.js`);
+      const panel = document.getElementById('tool-' + name);
+      await mod.init(panel);
+      panel.dataset.ready = '1';
+    })();
+    attempt.catch(() => ready.delete(name));
+    ready.set(name, attempt);
   }
-  return cache.get(name);
+  return ready.get(name);
+}
+
+/** True when a panel exists for this name (hashes such as #main are not tools). */
+function isTool(name) {
+  return Boolean(name) && document.getElementById('tool-' + name) !== null;
 }
 
 function show(name) {
@@ -43,13 +56,7 @@ async function open(name) {
   show(name);
   if (!FEATURE_MODULES.has(name)) return;
   try {
-    const mod = await loadFeature(name);
-    if (!initialized.has(name)) {
-      initialized.add(name);
-      const panel = document.getElementById('tool-' + name);
-      await mod.init(panel);
-      panel.dataset.ready = '1';
-    }
+    await loadFeature(name);
   } catch (err) {
     const panel = document.getElementById('tool-' + name);
     if (panel) status(panel, friendlyError(err), 'error');
@@ -63,7 +70,7 @@ function wireNav() {
   });
   window.addEventListener('hashchange', () => {
     const name = location.hash.slice(1);
-    if (name) open(name);
+    if (isTool(name)) open(name);
   });
 }
 
@@ -76,5 +83,6 @@ function registerServiceWorker() {
 
 wireNav();
 bindShortcut();
-open(location.hash.slice(1) || 'zip-extract');
+const initial = location.hash.slice(1);
+open(isTool(initial) ? initial : DEFAULT_FEATURE);
 registerServiceWorker();

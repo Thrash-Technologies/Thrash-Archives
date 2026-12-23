@@ -1,6 +1,6 @@
 /* Thrash Archive Tools — feature: Archive Viewer */
-import { status, progress, download, formatBytes, runOp, friendlyError } from '../core.js';
-import { bindPicker, readFileBytes, validateArchiveFile, sanitizeEntryPath, detectKind, isTextEntry } from '../file-handler.js';
+import { status, progress, download, clearResult, baseName, formatBytes, runOp, friendlyError } from '../core.js';
+import { bindPicker, readFileBytes, validateArchiveFile, sanitizeEntryPath, isTextEntry } from '../file-handler.js';
 
 export async function init(panel) {
   let archiveBytes = null;
@@ -20,6 +20,8 @@ export async function init(panel) {
     archiveBytes = bytes;
     kind = k;
     extracted = null;
+    clearResult(panel);
+    previewBox.hidden = true;
     status(panel, 'Reading archive…');
     try {
       let work = bytes;
@@ -31,7 +33,7 @@ export async function init(panel) {
       if (kind === 'gz') {
         // single-file gzip: decompress, one synthetic entry
         const data = await runOp('gzipDecompress', work);
-        entries = [{ name: fileName.replace(/\.gz$/i, '') || 'decompressed', size: data.length, compressed: work.length, directory: false, modified: null, kind: 'gz', _data: data }];
+        entries = [{ name: fileName.replace(/\.gz$/i, '') || 'decompressed', size: data.length, compressed: work.byteLength, directory: false, modified: null, kind: 'gz', _data: data }];
         if (meta) meta.textContent = `${fileName} — 1 entry(ies)`;
         render();
         status(panel, 'Ready.', 'ok');
@@ -106,6 +108,7 @@ export async function init(panel) {
     else if (kind === '7z') result = await runOp('extract7z', archiveBytes, wanted);
     else if (kind === 'gz') { result = { [name]: entries[0]._data }; }
     else throw new Error('Cannot extract from this archive type.');
+    if (!result || result[name] == null) throw new Error('Could not read this entry: ' + name);
     extracted = result;
     return result[name];
   }
@@ -146,8 +149,8 @@ export async function init(panel) {
       progress(panel, null);
       const clean = sanitizeEntryPath(name);
       if (!clean.safe) throw new Error('Unsafe entry path: ' + name);
-      download(panel, new Blob([data]), clean.cleanPath, `${formatBytes(data.length)}`);
-      status(panel, 'Downloaded.', 'ok');
+      download(panel, new Blob([data]), baseName(clean.cleanPath), `${formatBytes(data.length)}`);
+      status(panel, 'Entry ready to download.', 'ok');
     } catch (err) {
       status(panel, friendlyError(err), 'error');
     } finally {

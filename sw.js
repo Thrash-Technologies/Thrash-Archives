@@ -4,7 +4,7 @@
  * cached here: they only exist as in-memory object URLs during a session.
  */
 
-const CACHE = 'thrash-archive-v8';
+const CACHE = 'thrash-archive-v9';
 
 const ASSETS = [
   './',
