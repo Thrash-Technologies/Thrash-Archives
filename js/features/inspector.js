@@ -1,6 +1,6 @@
 /* Thrash Archive Tools — feature: Archive Content Inspector */
 import { status, progress, formatBytes, runOp, friendlyError } from '../core.js';
-import { bindPicker, readFileBytes, validateArchiveFile, extractionSizeWarning, detectKind } from '../file-handler.js';
+import { bindPicker, readFileBytes, validateArchiveFile, extractionSizeWarning } from '../file-handler.js';
 
 export async function init(panel) {
   const summary = panel.querySelector('[data-summary]');
@@ -20,6 +20,7 @@ export async function init(panel) {
 
   bindPicker(panel, async (files) => {
     const { file, kind: k } = validateArchiveFile(files, ['zip', 'tar', 'tar.gz', 'gz', 'rar', '7z']);
+    reset();
     status(panel, 'Inspecting archive…');
     progress(panel, 'indeterminate');
     try {
@@ -27,6 +28,7 @@ export async function init(panel) {
       let work = bytes;
       let kind = k;
       let entries = [];
+      let compressedTotal = null;
       if (kind === 'gz') {
         work = await runOp('gzipDecompress', work);
         entries = [{ name: file.name.replace(/\.gz$/i, '') || 'decompressed', size: work.byteLength, compressed: bytes.byteLength, directory: false, modified: null, kind: 'gz' }];
@@ -34,6 +36,7 @@ export async function init(panel) {
         if (kind === 'tar.gz' || kind === 'tgz') {
           work = await runOp('gzipDecompress', work);
           kind = 'tar';
+          compressedTotal = bytes.byteLength; // the whole tar is one gzip stream
         }
         if (kind === 'zip') ({ entries } = await runOp('listZip', work));
         else if (kind === 'tar') ({ entries } = await runOp('listTar', work));
@@ -42,9 +45,8 @@ export async function init(panel) {
         else throw new Error('Unsupported archive type.');
       }
 
-      const info = runOp('inspectArchive', work, kind, entries);
-      // inspectArchive is sync; runOp wraps it. Await anyway.
-      const inf = await info;
+      if (compressedTotal !== null) entries = entries.map((e) => ({ ...e, compressed: null }));
+      const inf = await runOp('inspectArchive', kind, entries, compressedTotal);
       meta.textContent = `${file.name} — ${inf.entryCount} entry(ies)`;
       renderSummary(inf);
       renderExtensions(inf.extensions);
@@ -57,6 +59,15 @@ export async function init(panel) {
       progress(panel, null);
     }
   });
+
+  /** Clear the previous report so a failed read never shows another archive's numbers. */
+  function reset() {
+    meta.textContent = '';
+    Object.values(cards).forEach((card) => { card.textContent = '-'; });
+    extBody.textContent = '';
+    largeBody.textContent = '';
+    warnField.hidden = true;
+  }
 
   function renderSummary(inf) {
     cards.count.textContent = inf.entryCount;

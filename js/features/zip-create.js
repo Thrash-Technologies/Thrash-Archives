@@ -1,6 +1,6 @@
 /* Thrash Archive Tools — feature: ZIP Creator */
 import { status, progress, download, formatBytes, nowStamp, runOp, friendlyError, rememberOptions } from '../core.js';
-import { bindPicker, readFileBytes } from '../file-handler.js';
+import { bindPicker, readFileBytes, relativePath } from '../file-handler.js';
 
 export async function init(panel) {
   const list = panel.querySelector('[data-file-list]');
@@ -15,7 +15,7 @@ export async function init(panel) {
       const added = [];
       for (const file of files) {
         const data = await readFileBytes(file);
-        added.push({ file, data: new Uint8Array(data), name: file.name });
+        added.push({ file, data: new Uint8Array(data), name: relativePath(file) });
       }
       entries = [...entries, ...added];
       render();
@@ -25,7 +25,7 @@ export async function init(panel) {
     } finally {
       progress(panel, null);
     }
-  });
+  }, { folders: true });
 
   function render() {
     list.textContent = '';

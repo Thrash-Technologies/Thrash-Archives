@@ -10,23 +10,23 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: platform
+    id: browser
     attributes:
-      label: Platform
-      options: [Android, Linux, Windows, macOS, Website]
+      label: Browser
+      options: [Chrome, Edge, Firefox, Safari, Other]
       multiple: true
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Device and OS version
-      description: For example Pixel 7, Android 14 / Ubuntu 24.04
+      label: Browser version and operating system
+      description: For example Firefox 140 on Ubuntu 24.04
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
-      placeholder: "1. Open …\n2. Tap …\n3. See …"
+      placeholder: "1. Open …\n2. Click …\n3. See …"
     validations:
       required: true
   - type: textarea

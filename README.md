@@ -8,7 +8,7 @@
 
 [![GitHub_Pages](https://img.shields.io/badge/GitHub_Pages-fed001?style=for-the-badge&logo=githubpages&logoColor=1a1a00)](https://pages.github.com/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-2d2d2d?style=for-the-badge&logo=javascript&logoColor=fed001)](https://developer.mozilla.org/docs/Web/JavaScript)
-[![MIT](https://img.shields.io/badge/MIT-fed001?style=for-the-badge&logo=opensourceinitiative&logoColor=1a1a00)](LICENSE)
+[![GPL-3.0](https://img.shields.io/badge/GPL--3.0-fed001?style=for-the-badge&logo=gnu&logoColor=1a1a00)](LICENSE)
 
 ## Preview
 
@@ -24,8 +24,9 @@
 - **ZIP Extractor & Creator** — open one or many ZIPs and build new ones, rename entries, set compression level. Batch extraction combines the files of every archive into one result list; each entry downloads on its own — a multi-file archive is never re-bundled into a new ZIP.
 - **TAR Extractor** — open one or many `.tar`, `.tar.gz` or `.tgz` archives, extract selected or all files, each downloaded as its own file.
 - **GZIP Compressor** — compress one or more files to `.gz`, choose level, see before/after sizes, and download each result or all together.
+- **Folders** — add or drop whole folders in the ZIP creator; the folder structure is kept.
 - **Archive Viewer & Inspector** — preview text, navigate folders, counts, sizes, ratio, largest entries, safety warnings.
-- **RAR & 7z Extractors** — extraction and inspection via WASM engines bundled in `vendor/` and loaded on demand; read-only in v1.0.
+- **RAR & 7z Extractors** — extraction and inspection via WASM engines bundled in `vendor/` and loaded on demand; these formats are read-only.
 
 > Local-first: files are read with the browser File API and processed in page memory — nothing is uploaded, ever.
 
@@ -63,7 +64,7 @@ thrash-archive/
 ├── index.html                # app shell — nav plus one panel per tool
 ├── manifest.json             # PWA manifest
 ├── sw.js                     # service worker — app assets only, never user files
-├── LICENSE                   # MIT
+├── LICENSE                   # GPL-3.0
 ├── css/
 │   └── style.css             # dark & gold theme
 ├── js/
@@ -79,7 +80,7 @@ thrash-archive/
 
 > Dependencies load dynamically but stay local: JSZip, fflate, unrarit and the 7z WASM engine are all bundled in `vendor/`; nothing is fetched from a CDN.
 
-## Supported formats (v1.0)
+## Supported formats
 
 | Format | Create | Extract | Inspect |
 |--------|--------|---------|---------|
@@ -89,7 +90,7 @@ thrash-archive/
 | RAR | No | Yes | Yes |
 | 7z | No | Yes | Yes |
 
-RAR and 7z support is extraction and inspection only in v1.0. Password-protected archives are not supported in v1.0. Symlinks and hardlinks inside TAR archives are listed as links and are not extracted as files.
+RAR and 7z support is extraction and inspection only. Password-protected archives are not supported; the app says so when it meets one. Symlinks and hardlinks inside TAR archives are listed as links and are not extracted as files.
 
 ## Browser support
 
@@ -97,7 +98,7 @@ Current versions of Chrome, Edge, Firefox, and Safari. Mobile browsers work wher
 
 ## License
 
-[MIT](LICENSE) — Thrash Tech.
+[GPL-3.0](LICENSE) — Thrash Technologies.
 
 ## Privacy
 

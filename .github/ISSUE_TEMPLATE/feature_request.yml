@@ -13,13 +13,6 @@ body:
     id: idea
     attributes:
       label: How should it work?
-  - type: dropdown
-    id: platform
-    attributes:
-      label: Platform
-      options: [Android, Desktop, Both, Website]
-    validations:
-      required: true
   - type: textarea
     id: alternatives
     attributes:

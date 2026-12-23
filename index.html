@@ -29,7 +29,7 @@
       <button type="button" class="nav-btn nav-about" data-nav="about">About</button>
     </nav>
     <a class="brand-back" href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" title="Back to the Thrash Technologies official website" data-site-link>← Official Website</a>
-    <span class="badge">MIT · v1.1</span>
+    <span class="badge">GPL-3.0</span>
   </header>
 
   <main id="main" class="main">
@@ -74,7 +74,9 @@
       <p class="hint">Build a ZIP from multiple files and folders. Rename entries, set the compression level, then download.</p>
       <div class="drop" data-drop>
         <input type="file" id="zc-input" class="file-input" accept="*" multiple>
-        <label for="zc-input" class="btn">Choose files &amp; folders</label>
+        <label for="zc-input" class="btn">Choose files</label>
+        <input type="file" id="zc-folder-input" class="file-input" webkitdirectory multiple>
+        <label for="zc-folder-input" class="btn">Choose a folder</label>
         <span class="hint">or drop them here</span>
       </div>
       <ul class="file-list" data-file-list aria-label="Entries to archive"></ul>
@@ -186,7 +188,12 @@
         <button type="button" class="btn" data-action="preview">Preview</button>
         <button type="button" class="btn primary" data-action="download-entry">Download entry</button>
       </div>
-      <div class="preview" data-preview>
+      <div class="progress" data-progress hidden><div class="bar"></div></div>
+      <div class="result" data-result hidden>
+        <a class="btn primary" data-download>Download entry</a>
+        <span class="result-info" data-result-info></span>
+      </div>
+      <div class="preview" data-preview hidden>
         <h2 id="preview-title">Preview</h2>
         <pre id="preview-body"></pre>
         <p class="unsupported" id="preview-unsupported" hidden>This file type is not previewable as text.</p>
@@ -259,9 +266,9 @@
         <li><strong>No accounts, no uploads.</strong> Files stay in browser memory only while you work, and are released afterwards.</li>
         <li><strong>No tracking.</strong> No analytics, no cookies, no third-party scripts.</li>
         <li><strong>Works offline</strong> after the application assets have been cached by your browser (service worker).</li>
-        <li><strong>Open source</strong> under the MIT license. Read the code, audit it, fork it.</li>
+        <li><strong>Open source</strong> under the GNU GPL v3.0 license. Read the code, audit it, fork it.</li>
       </ul>
-      <h2>Supported formats (v1.0)</h2>
+      <h2>Supported formats</h2>
       <table class="archive-table">
         <thead><tr><th>Format</th><th>Create</th><th>Extract</th><th>Inspect</th></tr></thead>
         <tbody>
@@ -272,12 +279,12 @@
           <tr><td>7z</td><td>No</td><td>Yes</td><td>Yes</td></tr>
         </tbody>
       </table>
-      <p class="hint">RAR and 7z extraction uses browser-compatible WASM engines loaded on demand (not on initial page load). Password-protected archives are not supported in v1.0.</p>
+      <p class="hint">RAR and 7z extraction uses browser-compatible WASM engines loaded on demand (not on initial page load). Password-protected archives are not supported.</p>
       <h2>Browser support</h2>
       <p>Current versions of Chrome, Edge, Firefox, and Safari. Mobile browsers work; very large archives may be limited by your device's memory.</p>
       <h2>Limitations</h2>
       <ul class="about-list">
-        <li>Password-protected or encrypted archives are not supported in v1.0.</li>
+        <li>Password-protected or encrypted archives are not supported.</li>
         <li>Extraction happens in memory — very large archives may exceed device memory.</li>
         <li>7z and RAR engines are bundled locally and only loaded when you first use those tools.</li>
       </ul>
@@ -296,7 +303,7 @@
 
   <footer class="footer">
     <span>Thrash Archive Tools — local-first archive utilities</span>
-    <span>MIT · <a href="https://github.com/thrashtech" rel="noopener">Thrash Tech</a> · <a href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" data-site-link>Official Website</a></span>
+    <span>GPL-3.0 · <a href="https://github.com/Thrash-Technologies" rel="noopener">Thrash Tech</a> · <a href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" data-site-link>Official Website</a></span>
   </footer>
 
   <noscript>

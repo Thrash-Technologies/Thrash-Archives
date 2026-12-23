@@ -1,5 +1,5 @@
 /* Thrash Archive Tools — feature: ZIP Extractor (single or batch) */
-import { status, progress, download, downloadMany, uniqueName, formatBytes, runOp, friendlyError, rememberOptions } from '../core.js';
+import { status, progress, download, downloadMany, uniqueName, baseName, formatBytes, runOp, friendlyError, rememberOptions } from '../core.js';
 import { bindPicker, readFileBytes, validateFiles, sanitizeEntryPath } from '../file-handler.js';
 
 export async function init(panel) {
@@ -44,11 +44,11 @@ export async function init(panel) {
           const bytes = await readFileBytes(file);
           const { entries } = await runOp('listZip', bytes);
           archives.push({ file, bytes, entries });
-        } catch {
-          failed.push(file.name);
+        } catch (err) {
+          failed.push(`${file.name}: ${friendlyError(err)}`);
         }
       }
-      if (!archives.length) throw new Error('No archives could be read.');
+      if (!archives.length) throw new Error(failed[0] || 'No archives could be read.');
       updateMode();
       if (archives.length === 1) {
         const { file, entries } = archives[0];
@@ -97,7 +97,7 @@ export async function init(panel) {
         div.appendChild(size);
         const kind = document.createElement('span');
         kind.className = 'kind';
-        kind.textContent = e.encrypted ? 'enc' : 'zip';
+        kind.textContent = 'zip';
         div.appendChild(kind);
       }
       tree.appendChild(div);
@@ -133,7 +133,7 @@ export async function init(panel) {
         status(panel, `Extracting ${file.name} (${i + 1} of ${archives.length})…`);
         progress(panel, (i / archives.length) * 100);
         try {
-          const wanted = entries.filter((e) => !e.directory).map((e) => e.name);
+          const wanted = [...new Set(entries.filter((e) => !e.directory).map((e) => e.name))];
           if (!wanted.length) {
             failed.push(`${file.name}: no files`);
             continue;
@@ -185,13 +185,17 @@ export async function init(panel) {
       if (fileEntries.length === 0) throw new Error('No extractable files in archive.');
       const mode = modeSelect.value;
       let wanted = null;
+      let skippedUnsafe = 0;
       if (mode === 'selected') {
         wanted = [...selected];
         if (!wanted.length) throw new Error('Select at least one entry.');
         const bad = wanted.filter((n) => !sanitizeEntryPath(n).safe);
         if (bad.length) throw new Error('Unsafe entry path: ' + bad[0]);
       } else {
-        wanted = fileEntries.map((e) => e.name);
+        const names = [...new Set(fileEntries.map((e) => e.name))];
+        wanted = names.filter((n) => sanitizeEntryPath(n).safe);
+        skippedUnsafe = names.length - wanted.length;
+        if (!wanted.length) throw new Error('Every entry in this archive has an unsafe path.');
       }
       status(panel, `Extracting ${wanted.length} file(s)…`);
       progress(panel, 'indeterminate');
@@ -206,7 +210,7 @@ export async function init(panel) {
         const clean = sanitizeEntryPath(name);
         if (!clean.safe) throw new Error('Unsafe entry path: ' + name);
         const blob = new Blob([data]);
-        download(panel, blob, clean.cleanPath, `${formatBytes(data.length)}`);
+        download(panel, blob, baseName(clean.cleanPath), `${formatBytes(data.length)}`);
         status(panel, 'Extracted.', 'ok');
       } else {
         // Deliver every entry as its own file. Re-zipping an archive the user
@@ -217,7 +221,6 @@ export async function init(panel) {
           const data = extracted[name];
           if (!data) continue;
           const clean = sanitizeEntryPath(name);
-          if (!clean.safe) continue;
           files.push({
             name: uniqueName(clean.cleanPath, used),
             path: clean.cleanPath,
@@ -227,7 +230,8 @@ export async function init(panel) {
         if (!files.length) throw new Error('No files were extracted.');
         const total = files.reduce((sum, f) => sum + f.blob.size, 0);
         downloadMany(panel, files, `${files.length} file(s), ${formatBytes(total)}`);
-        status(panel, `Extracted ${files.length} file(s) — download them one by one.`, 'ok');
+        const note = skippedUnsafe ? ` ${skippedUnsafe} entry(ies) with an unsafe path were skipped.` : '';
+        status(panel, `Extracted ${files.length} file(s) — download them one by one.${note}`, skippedUnsafe ? 'error' : 'ok');
       }
     } catch (err) {
       status(panel, friendlyError(err), 'error');
