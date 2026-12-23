@@ -26,7 +26,7 @@ You should get a first reply within 7 days. Once the issue is confirmed, a fix g
 
 ## Security model
 
-muhammadzaini1118@gmail.com](mailto:muhammadzaini1118@gmail.com). Put `[Thrash Archive Tools runs entirely in the browser. It reads only the files the user picks, processes them on the device and offers the result as a download. It has no server, no accounts and no analytics. Options (never files) are kept in `localStorage`.
+Thrash Archive Tools runs entirely in the browser. It reads only the files the user picks, processes them on the device and offers the result as a download. It has no server, no accounts and no analytics. Options (never files) are kept in `localStorage`.
 
 In scope: script injection through file names, file content or metadata, any request that sends user data to a server, and archive entries that escape the extraction folder (`../`, absolute paths).
 
