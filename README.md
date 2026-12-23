@@ -13,8 +13,8 @@
 ## Preview
 
 <p align="center">
-  <img src="assets/preview-extract.svg" width="48%" alt="ZIP extractor interface preview">
-  <img src="assets/preview-inspector.svg" width="48%" alt="Archive content inspector interface preview">
+  <img src="assets/preview-extract.png" width="48%" alt="ZIP extractor interface preview">
+  <img src="assets/preview-inspector.png" width="48%" alt="Archive content inspector interface preview">
 </p>
 
 > Illustrative interface previews with sample archive data. Everything stays in your browser.
@@ -55,7 +55,15 @@ Open <http://localhost:8080> and pick a tool from the nav bar.
 
 Choose a tool, load an archive (or files), adjust options, press the action button, download the result. Drag-and-drop works everywhere but stays optional — every file picker uses the standard browser dialog.
 
-Options are remembered in local storage for your next visit. Press `Ctrl+Enter` (`Cmd+Enter` on macOS) to run the active tool.
+Options are remembered in local storage for your next visit. Drop files anywhere on the page or paste them.
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+O` | Choose files |
+| `Ctrl+V` | Paste copied files or a screenshot |
+| `Ctrl+Enter` | Run the active tool, also while typing in a field |
+
+On macOS use `Cmd` instead of `Ctrl`.
 
 ## Project structure
 
@@ -66,9 +74,11 @@ thrash-archive/
 ├── sw.js                     # service worker — app assets only, never user files
 ├── LICENSE                   # GPL-3.0
 ├── css/
-│   └── style.css             # dark & gold theme
+│   ├── style.css             # dark & gold theme
+│   └── shell.css             # header, tabs and drop zone shared by all Thrash tools
 ├── js/
 │   ├── app.js                # navigation, lazy feature loading
+│   ├── shell.js              # page-wide drop, paste and shortcuts, shared
 │   ├── core.js               # status, progress, download, error helpers, worker bridge
 │   ├── file-handler.js       # picking, drag-drop, validation, path safety
 │   ├── archive-ops.js        # shared archive parsing (ZIP, TAR, GZIP, RAR, 7z)

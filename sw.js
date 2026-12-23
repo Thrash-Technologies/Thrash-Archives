@@ -4,15 +4,17 @@
  * cached here: they only exist as in-memory object URLs during a session.
  */
 
-const CACHE = 'thrash-archive-v9';
+const CACHE = 'thrash-archive-v10';
 
 const ASSETS = [
   './',
   'index.html',
   'css/style.css',
+  'css/shell.css',
   'manifest.json',
   'assets/icons/icon.svg',
   'js/app.js',
+  'js/shell.js',
   'js/core.js',
   'js/file-handler.js',
   'js/archive-ops.js',
@@ -41,7 +43,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('thrash-archive-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

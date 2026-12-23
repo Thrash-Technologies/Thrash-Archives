@@ -337,15 +337,12 @@ export function rememberOptions(panel, key) {
 export function bindShortcut() {
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
-    const target = e.target;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
-      if (!(target.tagName === 'INPUT' && target.type === 'file')) return;
-    }
     const panel = [...document.querySelectorAll('.tool')].find((p) => !p.hidden);
     if (!panel) return;
     const btn = panel.querySelector('.actions .btn.primary');
     if (!btn || btn.disabled) return;
     e.preventDefault();
+    document.activeElement?.blur(); // applies a value that is still being typed
     btn.click();
   });
 }
