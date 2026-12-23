@@ -4,33 +4,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Thrash Archive Tools — browser-based ZIP, TAR, GZIP, RAR and 7z utilities. Local-first: no uploads, no accounts.">
-  <meta name="theme-color" content="#171717">
+  <meta name="theme-color" content="#1b1b1b">
   <title>Thrash Archive Tools</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shell.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="topbar">
-    <div class="brand">
-      <img src="assets/icons/icon.svg" alt="" width="28" height="28">
-      <span class="brand-name">THRASH&nbsp;<span class="gold">Archive</span></span>
-      <span class="brand-sub">local-first archive tools</span>
+  <header class="th-header">
+    <div class="th-brand">
+      <img src="assets/icons/icon.svg" alt="" width="30" height="30">
+      <div>
+        <span class="th-wordmark">Thrash Archive Tools</span>
+        <p class="th-tagline">Local-first · No uploads · No accounts</p>
+      </div>
     </div>
-    <nav class="nav" aria-label="Tools">
-      <button type="button" class="nav-btn" data-nav="zip-extract">ZIP&nbsp;Extractor</button>
-      <button type="button" class="nav-btn" data-nav="zip-create">ZIP&nbsp;Creator</button>
-      <button type="button" class="nav-btn" data-nav="tar-extract">TAR&nbsp;Extractor</button>
-      <button type="button" class="nav-btn" data-nav="gzip-compress">GZIP&nbsp;Compressor</button>
-      <button type="button" class="nav-btn" data-nav="viewer">Archive&nbsp;Viewer</button>
-      <button type="button" class="nav-btn" data-nav="inspector">Content&nbsp;Inspector</button>
-      <button type="button" class="nav-btn nav-about" data-nav="about">About</button>
-    </nav>
-    <a class="brand-back" href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" title="Back to the Thrash Technologies official website" data-site-link>← Official Website</a>
-    <span class="badge">GPL-3.0</span>
+    <div class="th-actions"><a class="th-back" href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" title="Back to the Thrash Technologies official website" data-site-link>← Official Website</a></div>
   </header>
+
+  <nav class="th-nav" aria-label="Tools">
+    <button type="button" class="nav-btn th-tab" data-nav="zip-extract">ZIP&nbsp;Extractor</button>
+    <button type="button" class="nav-btn th-tab" data-nav="zip-create">ZIP&nbsp;Creator</button>
+    <button type="button" class="nav-btn th-tab" data-nav="tar-extract">TAR&nbsp;Extractor</button>
+    <button type="button" class="nav-btn th-tab" data-nav="gzip-compress">GZIP&nbsp;Compressor</button>
+    <button type="button" class="nav-btn th-tab" data-nav="viewer">Archive&nbsp;Viewer</button>
+    <button type="button" class="nav-btn th-tab" data-nav="inspector">Content&nbsp;Inspector</button>
+    <button type="button" class="nav-btn th-tab nav-about" data-nav="about">About</button>
+  </nav>
 
   <main id="main" class="main">
 
@@ -38,10 +41,10 @@
     <section class="tool" id="tool-zip-extract" data-feature="zip-extract" hidden>
       <h1>ZIP Extractor</h1>
       <p class="hint">Open one or more ZIP archives, browse their contents, and extract individual, selected, or all files. Each extracted file downloads on its own — nothing is re-zipped.</p>
-      <div class="drop" data-drop>
+      <div class="drop th-drop" data-drop>
         <input type="file" id="ze-input" class="file-input" accept=".zip,application/zip,application/x-zip-compressed" multiple>
         <label for="ze-input" class="btn">Choose ZIP file(s)</label>
-        <span class="hint">or drop them here</span>
+        <span class="th-hint">or drop them here<span class="th-keys">, or paste with Ctrl+V</span></span>
       </div>
       <p class="file-meta" data-file-meta></p>
       <div class="field">
@@ -72,12 +75,12 @@
     <section class="tool" id="tool-zip-create" data-feature="zip-create" hidden>
       <h1>ZIP Creator</h1>
       <p class="hint">Build a ZIP from multiple files and folders. Rename entries, set the compression level, then download.</p>
-      <div class="drop" data-drop>
+      <div class="drop th-drop" data-drop>
         <input type="file" id="zc-input" class="file-input" accept="*" multiple>
         <label for="zc-input" class="btn">Choose files</label>
         <input type="file" id="zc-folder-input" class="file-input" webkitdirectory multiple>
         <label for="zc-folder-input" class="btn">Choose a folder</label>
-        <span class="hint">or drop them here</span>
+        <span class="th-hint">or drop them here<span class="th-keys">, or paste with Ctrl+V</span></span>
       </div>
       <ul class="file-list" data-file-list aria-label="Entries to archive"></ul>
       <div class="field">
@@ -104,10 +107,10 @@
     <section class="tool" id="tool-tar-extract" data-feature="tar-extract" hidden>
       <h1>TAR Extractor</h1>
       <p class="hint">Open one or more <code>.tar</code>, <code>.tar.gz</code> or <code>.tgz</code> archives. Preview contents and extract individual or all files. Each file downloads separately, never as a new archive.</p>
-      <div class="drop" data-drop>
+      <div class="drop th-drop" data-drop>
         <input type="file" id="ta-input" class="file-input" accept=".tar,.tar.gz,.tgz,application/x-tar,application/gzip,application/x-gzip" multiple>
         <label for="ta-input" class="btn">Choose TAR file(s)</label>
-        <span class="hint">or drop them here</span>
+        <span class="th-hint">or drop them here<span class="th-keys">, or paste with Ctrl+V</span></span>
       </div>
       <p class="file-meta" data-file-meta></p>
       <div class="field">
@@ -138,10 +141,10 @@
     <section class="tool" id="tool-gzip-compress" data-feature="gzip-compress" hidden>
       <h1>GZIP Compressor</h1>
       <p class="hint">Compress one or more files into <code>.gz</code>. Original and compressed sizes are shown before download.</p>
-      <div class="drop" data-drop>
+      <div class="drop th-drop" data-drop>
         <input type="file" id="gz-input" class="file-input" accept="*" multiple>
         <label for="gz-input" class="btn">Choose file(s)</label>
-        <span class="hint">or drop them here</span>
+        <span class="th-hint">or drop them here<span class="th-keys">, or paste with Ctrl+V</span></span>
       </div>
       <p class="file-meta" data-file-meta></p>
       <ul class="file-list" data-file-list aria-label="Files to compress"></ul>
@@ -170,10 +173,10 @@
     <section class="tool" id="tool-viewer" data-feature="viewer" hidden>
       <h1>Archive Viewer</h1>
       <p class="hint">Inspect archive contents without extracting everything. Navigate folders, preview text files, download individual entries.</p>
-      <div class="drop" data-drop>
+      <div class="drop th-drop" data-drop>
         <input type="file" id="vw-input" class="file-input" accept=".zip,.tar,.tar.gz,.tgz,.gz,.rar,.7z,application/zip,application/x-tar,application/gzip,application/x-rar-compressed,application/x-7z-compressed">
         <label for="vw-input" class="btn">Choose an archive</label>
-        <span class="hint">or drop it here</span>
+        <span class="th-hint">or drop it here<span class="th-keys">, or paste with Ctrl+V</span></span>
       </div>
       <p class="file-meta" data-file-meta></p>
       <div class="field">
@@ -205,10 +208,10 @@
     <section class="tool" id="tool-inspector" data-feature="inspector" hidden>
       <h1>Archive Content Inspector</h1>
       <p class="hint">Summarise an archive: counts, sizes, compression ratio, file types, largest entries, and safety warnings.</p>
-      <div class="drop" data-drop>
+      <div class="drop th-drop" data-drop>
         <input type="file" id="in-input" class="file-input" accept=".zip,.tar,.tar.gz,.tgz,.gz,.rar,.7z,application/zip,application/x-tar,application/gzip,application/x-rar-compressed,application/x-7z-compressed">
         <label for="in-input" class="btn">Choose an archive</label>
-        <span class="hint">or drop it here</span>
+        <span class="th-hint">or drop it here<span class="th-keys">, or paste with Ctrl+V</span></span>
       </div>
       <p class="file-meta" data-file-meta></p>
       <div class="grid2" data-summary>
@@ -302,8 +305,9 @@
   </main>
 
   <footer class="footer">
+    <p class="th-shortcuts th-keys"><kbd>Ctrl</kbd>+<kbd>O</kbd> choose files · <kbd>Ctrl</kbd>+<kbd>V</kbd> paste · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> run</p>
     <span>Thrash Archive Tools — local-first archive utilities</span>
-    <span>GPL-3.0 · <a href="https://github.com/Thrash-Technologies" rel="noopener">Thrash Tech</a> · <a href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" data-site-link>Official Website</a></span>
+    <span>GPL-3.0 · <a href="https://github.com/Thrash-Technologies" rel="noopener">Thrash Technologies</a> · <a href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" data-site-link>Official Website</a></span>
   </footer>
 
   <noscript>
@@ -311,5 +315,6 @@
   </noscript>
 
   <script type="module" src="js/app.js"></script>
+<script src="js/shell.js"></script>
 </body>
 </html>

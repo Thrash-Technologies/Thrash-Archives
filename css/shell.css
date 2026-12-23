@@ -1,0 +1,137 @@
+/*
+ * Shared look of the Thrash Technologies tools: colours, header, tool tabs
+ * and drop zone. The same file is used in every tool, so change it in all of
+ * them. Load it after the tool's own styles.
+ * Copyright (C) 2026 Muhammad Zaini. SPDX-License-Identifier: GPL-3.0-or-later
+ */
+:root {
+  --bg: #1b1b1b;
+  --panel: #2d2d2d;
+  --card: #2d2d2d;
+  --field: #1b1b1b;
+  --btn: #3a3a3a;
+  --btn-hover: #4a4a4a;
+  --border: #4a4a4a;
+  --text: #f2f2f2;
+  --heading: #f2f2f2;
+  --muted: #a3a3a3;
+  --accent: #fed001;
+  --accent-bg: #3a3200;
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+button, input, select { font-family: inherit; }
+
+/* Header */
+.th-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 24px;
+  background: rgba(27, 27, 27, .92);
+  backdrop-filter: blur(8px);
+  border: 0;
+  border-bottom: 1px solid #2d2d2d;
+}
+.th-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.th-brand img { width: 30px; height: 30px; border-radius: 8px; flex: none; }
+.th-wordmark {
+  display: block;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.th-tagline { margin: 0; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.th-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.th-back {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.th-back:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Tool tabs */
+.th-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: auto;
+  margin: 0;
+  padding: 10px 24px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #2d2d2d;
+}
+.th-tab {
+  flex: none;
+  padding: 7px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.th-tab:hover { background: var(--panel); border-color: transparent; color: var(--text); }
+.th-tab.active,
+.th-tab[aria-current="page"] {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Drop zone */
+.th-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 18px;
+  background: var(--bg);
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+}
+.th-drop:hover,
+.th-drop.dragover,
+.th-drop.th-target { border-color: var(--accent); background: var(--accent-bg); }
+.th-hint { margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); }
+.th-shortcuts { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.th-shortcuts kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.th-back:focus-visible,
+.th-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (pointer: coarse) { .th-keys { display: none; } }
+@media (max-width: 700px) {
+  .th-header { padding: 10px 16px; }
+  .th-wordmark { font-size: 14px; letter-spacing: .04em; }
+  .th-brand { gap: 8px; }
+  .th-back { padding: 5px 10px; }
+  .th-tagline { display: none; }
+  .th-nav { flex-wrap: nowrap; overflow-x: auto; padding: 8px 16px; scrollbar-width: thin; }
+}

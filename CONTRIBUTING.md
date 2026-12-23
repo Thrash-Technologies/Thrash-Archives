@@ -16,6 +16,7 @@ Open an [issue](https://github.com/Thrash-Technologies/Thrash-Archives/issues) a
 | Path | Content |
 |---|---|
 | `index.html`, `css/` | Page and styles |
+| `css/shell.css`, `js/shell.js` | Header, tabs, drop zone and shortcuts, the same in every Thrash tool: change them in all of them |
 | `js/app.js` | Navigation and lazy loading of tools |
 | `js/archive-ops.js`, `js/worker.js` | Reading and writing archives |
 | `js/file-handler.js` | File picking, folder drop and path safety |
